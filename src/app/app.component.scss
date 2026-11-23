@@ -2,6 +2,12 @@ main {
 	margin: 0 auto;
 	min-height: 100vh;
 	border: 1px solid var(--blue-color);
+
+	// El shell público (app-home) no lleva marco; /root conserva el suyo
+	&:has(> router-outlet + app-home),
+	&:has(app-home) {
+		border: none;
+	}
 }
 
 @media screen and (max-width: 1440px ) {

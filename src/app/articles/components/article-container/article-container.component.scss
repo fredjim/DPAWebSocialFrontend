@@ -23,8 +23,10 @@
 					margin: 0;
 					padding: 0;
 					padding-top: 8px;
-					font-family: var(--secondary-font-family);
+					font-family: var(--primary-font-family);
 					font-size: 20px;
+					font-weight: 800;
+					color: var(--umss-navy);
 				}
 			}
 		}
@@ -39,7 +41,7 @@
 		flex-direction: column;
 		margin-bottom: 40px;
 		padding-bottom: 20px;
-		border-bottom: 1px solid var(--blue-color);
+		border-bottom: 1px solid var(--border-soft);
 
 		.edit-section-content {
 			display: flex;
@@ -65,8 +67,11 @@
 
 			h3 {
 				align-self: start;
-				font-size: 14px;
-				font-weight: 700;
+				padding-left: 10px;
+				font-size: 16px;
+				font-weight: 800;
+				color: var(--umss-navy);
+				border-left: 4px solid var(--red-color);
 				hyphens: auto;
   				word-break: break-word;
 			}
@@ -401,4 +406,4 @@
 			}
 		}
 	}
-}
+}
