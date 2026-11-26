@@ -2,8 +2,9 @@ nav {
 	margin: 0 auto;
 	width: 100%;
 	height: 56px;
-	background: linear-gradient(180deg, var(--umss-navy) 0%, var(--umss-navy-dark) 100%);
-	box-shadow: var(--shadow-card);
+	background: var(--umss-gray);
+	border-bottom: 1px solid var(--umss-gray-line);
+	box-shadow: var(--shadow-soft);
 	overflow-x: auto;
 	overflow-y: hidden;
 	display: flex;
@@ -37,21 +38,21 @@ nav {
 				font-size: 15px;
 				font-weight: 700;
 				letter-spacing: 0.02em;
-				color: #fff;
+				color: var(--umss-navy);
 				text-decoration: none;
 				border-bottom: 4px solid transparent;
 				transition: background-color 0.2s ease, border-color 0.2s ease;
 
 				&:hover {
-					color: #fff;
-					background-color: rgba(255, 255, 255, 0.08);
-					border-bottom-color: rgba(255, 255, 255, 0.6);
+					color: var(--red-color);
+					background-color: var(--umss-gray-dark);
+					border-bottom-color: rgba(227, 6, 19, 0.45);
 				}
 			}
 
 			a.active {
-				color: #fff;
-				background-color: rgba(227, 6, 19, 0.18);
+				color: var(--red-color);
+				background-color: #fff;
 				border-bottom-color: var(--red-color);
 			}
 			.edit-info {
@@ -59,11 +60,11 @@ nav {
 				top: 2px;
 				right: 2px;
 				font-size: 12px;
-				color: rgba(255, 255, 255, 0.75);
+				color: var(--text-muted);
 				cursor: pointer;
 
 				&:hover {
-					color: #fff;
+					color: var(--umss-navy);
 				}
 			}
 		}
@@ -81,7 +82,7 @@ nav {
 		top: 72px;
 		height: calc(100vh - 72px) !important;
 		border: none;
-		background: var(--umss-navy);
+		background: var(--umss-gray);
 		z-index: 2;
 		position: absolute;
 		overflow-y: auto;
@@ -95,7 +96,7 @@ nav {
 
 			.options-user {
 				display: block;
-				border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+				border-bottom: 1px solid var(--umss-gray-line);
 
 				li {
 					margin-bottom: 1rem;
@@ -110,7 +111,7 @@ nav {
 
 				a {
 					height: auto;
-					padding: 8px 12px;
+					padding: 10px 12px;
 					border-bottom: none;
 					border-left: 4px solid transparent;
 					border-radius: var(--radius);
@@ -119,12 +120,13 @@ nav {
 						border-bottom: none;
 					}
 				}
-
+				
 				a.active {
 					border-bottom: none;
 					border-left-color: var(--red-color);
+					box-shadow: var(--shadow-soft);
 				}
-			}
+			} 
 		}
 
 		.btn-new-menu {

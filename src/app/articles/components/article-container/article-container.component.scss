@@ -8,10 +8,15 @@
 	.header-section {
 		display: flex;
 		justify-content: space-between;
-		padding-bottom: 20px;
+		margin-bottom: 22px;
+		padding: 18px 24px;
+		background: linear-gradient(90deg, var(--umss-gray) 0%, var(--surface-card) 100%);
+		border-left: 6px solid var(--red-color);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-card);
 
 		.data-user {
-			width: 95%;
+			width: 100%;
 			display: flex;
 			gap: 10px;
 
@@ -22,9 +27,9 @@
 				h2 {
 					margin: 0;
 					padding: 0;
-					padding-top: 8px;
+					padding-top: 0;
 					font-family: var(--primary-font-family);
-					font-size: 20px;
+					font-size: 24px;
 					font-weight: 800;
 					color: var(--umss-navy);
 				}
@@ -39,13 +44,35 @@
 	.page-section {
 		display: flex;
 		flex-direction: column;
+		gap: 22px;
 		margin-bottom: 40px;
-		padding-bottom: 20px;
-		border-bottom: 1px solid var(--border-soft);
+		padding-bottom: 0;
+
+		// Cada articulo es una tarjeta (vista admin: el contenedor; vista usuario: el propio articulo)
+		.edit-section-content,
+		> .section-content,
+		> app-article-form {
+			position: relative;
+			padding: 24px 28px;
+			background: var(--surface-card);
+			border-top: 4px solid var(--red-color);
+			border-radius: var(--radius-lg);
+			box-shadow: var(--shadow-card);
+		}
+
+		> app-article-form {
+			display: block;
+		}
 
 		.edit-section-content {
 			display: flex;
 			flex-direction: row;
+			gap: 12px;
+
+			.section-content {
+				flex: 1;
+				min-width: 0;
+			}
 
 			.edit-info {
 				height: fit-content;
@@ -62,10 +89,10 @@
 			display: flex;
 			align-items: center;
 			flex-direction: column;
-			margin-bottom: 1.5rem;
+			margin-bottom: 0;
 			width: 100%;
 
-			h3 {
+			h3.title-article {
 				align-self: start;
 				padding-left: 10px;
 				font-size: 16px;
@@ -74,6 +101,12 @@
 				border-left: 4px solid var(--red-color);
 				hyphens: auto;
   				word-break: break-word;
+			}
+
+			span.date-article {
+				align-self: flex-start;
+				font-size: x-small;
+				margin: 5px 0;
 			}
 
 			.text {
@@ -117,6 +150,7 @@
 				::ng-deep p {
 					margin-bottom: 0;
 					text-align: justify;
+					min-height: 20px;
 				}
 
 			}
@@ -406,4 +440,4 @@
 			}
 		}
 	}
-}
+}
