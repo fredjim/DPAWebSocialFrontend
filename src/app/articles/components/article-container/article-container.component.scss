@@ -166,7 +166,7 @@
 				}
 			}
 
-			// Galeria (2 o mas imagenes): miniaturas pequeñas, alineadas a la izquierda
+			// Galeria (3 o mas imagenes): miniaturas pequeñas, alineadas a la izquierda
 			.media-container {
 				display: grid;
 				grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -174,7 +174,6 @@
 				gap: 8px;
 				margin: 16px 0 4px;
 				width: 100%;
-				max-width: 450px;
 				height: auto;
 				border-radius: 10px;
 
@@ -195,9 +194,9 @@
 				}
 			}
 
-			// 3 imagenes: la primera ocupa todo el ancho
-			.media-container:has(img:nth-child(3):last-child) img:first-child {
-				grid-column: span 2;
+			// 2 imagenes: reducir su ancho max
+			.media-container:has(img:nth-child(2)):not(:has(img:nth-child(3))) {
+				max-width: 450px;
 			}
 
 			// 1 sola imagen: va a la izquierda y el contenido a la derecha
