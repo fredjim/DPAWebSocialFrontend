@@ -16,11 +16,11 @@ export const environment = {
   //Backend data
   production: false,
   // URLs canónicas — usar estas en código nuevo
-  BACK_END_HOST: 'https://api.umss.dev/api/v1',
-  BACK_END_HOST_AUTH: 'https://api.umss.dev/api/auth',
+  BACK_END_HOST: 'http://localhost:9091/api/v1',
+  BACK_END_HOST_AUTH: 'http://localhost:9091/api/auth',
   // Aliases legacy — mantener para no romper servicios existentes
-  BACK_END_HOST_DEV: 'https://api.umss.dev/api/v1',
-  BACK_END_HOST_DEV_AUTH: 'https://api.umss.dev/api/auth',
+  BACK_END_HOST_DEV: 'http://localhost:9091/api/v1',
+  BACK_END_HOST_DEV_AUTH: 'http://localhost:9091/api/auth',
 
 };
 /*

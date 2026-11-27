@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Article } from '../../models/article';
 import { ArticleService } from '../../services/article.service';
 import { CustomToastComponent } from '../../../shared/components/custom-toast/custom-toast.component';
@@ -111,6 +111,8 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
       this.buttonsOfArticle = structuredClone(this.currentArticle.links);
     }
   }
+
+
 
   onEditorInit(event: any): void {
     this.quillInstance = event.editor; // Instancia de Quill
@@ -394,6 +396,11 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
         this.toastRef.showError('Error al editar artículo', 'Error');
       }
     })
+  }
+
+  @HostListener('keydown.escape')
+  onEsc() {
+    this.closeEdit();
   }
 
   public closeEdit(): void {
