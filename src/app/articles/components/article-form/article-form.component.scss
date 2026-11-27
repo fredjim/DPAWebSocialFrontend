@@ -52,6 +52,16 @@
 		}
 	}
 
+	.table-section {
+		margin-top: 12px;
+
+		.table-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+	}
+
 	.text-editor.exceeded {
 		::ng-deep .ql-editor {
 			border-color: #f44336;
@@ -308,4 +318,4 @@
 .modal-footer {
     gap: 10px;
     margin: 10px;
-}
+}

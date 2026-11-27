@@ -15,6 +15,8 @@ import { MediaArticle } from '../../models/media-article';
 import { NavItem } from '../../../shared/models/nav-item';
 import { CustomToastComponent } from '../../../shared/components/custom-toast/custom-toast.component';
 import { Media } from '../../../shared/models/media';
+import { ArticleTextService } from '../../services/article-text.service';
+import { ParsedArticleText, TableData } from '../../models/article-table';
 
 @Component({
   selector: 'app-article-container',
@@ -29,6 +31,8 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   private readonly articleService = inject(ArticleService);
   private readonly userStateService = inject(UserStateService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly articleTextService = inject(ArticleTextService);
+  private readonly parsedTextCache = new Map<string, ParsedArticleText>();
   private readonly sectionStateService = inject(SectionStateService);
   private sectionUpdateSubscription?: Subscription;
   private readonly subscriptions = new Subscription();
@@ -144,6 +148,26 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   closeEdit(){
     this.idArticleToEdit = '';
     this.isEditReady = false;
+  }
+
+  // Separa el html del articulo de su tabla (con memo para no re-parsear en cada deteccion de cambios)
+  private parsedText(text: string): ParsedArticleText {
+    let parsed = this.parsedTextCache.get(text);
+    if (!parsed) {
+      if (this.parsedTextCache.size > 200) this.parsedTextCache.clear();
+      parsed = this.articleTextService.parse(text);
+      this.parsedTextCache.set(text, parsed);
+    }
+    return parsed;
+  }
+
+  // Html del articulo sin el bloque de la tabla (siempre usar este y no article.text)
+  public articleHtml(text: string): SafeHtml {
+    return this.safeText(this.parsedText(text).html);
+  }
+
+  public articleTable(text: string): TableData | null {
+    return this.parsedText(text).table;
   }
 
   public safeText(textToSanitizer: string): SafeHtml {

@@ -1,0 +1,21 @@
+.article-table {
+	width: 100%;
+	margin-top: 1.25rem;
+
+	.article-table-title {
+		margin: 0 0 10px;
+		padding-left: 10px;
+		font-size: 15px;
+		font-weight: 800;
+		color: var(--umss-navy, #17254d);
+		border-left: 4px solid var(--red-color, #e30613);
+	}
+
+	// Scroll horizontal en pantallas pequeñas
+	.article-table-scroll {
+		width: 100%;
+		overflow-x: auto;
+		border: 1px solid var(--border-soft, #d9e1ec);
+		border-radius: var(--radius, 6px);
+	}
+}

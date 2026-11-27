@@ -1,0 +1,112 @@
+<div class="table-editor">
+    <div class="table-editor-header">
+        <h4>Tabla del artículo</h4>
+        <small>Máximo {{ MAX_COLUMNS }} columnas, {{ MAX_ROWS }} filas y {{ MAX_CELL_LENGTH }} caracteres por celda.</small>
+    </div>
+
+    <input
+        pInputText
+        type="text"
+        class="table-title"
+        placeholder="Título de la tabla (opcional)"
+        [maxLength]="MAX_TITLE_LENGTH"
+        [value]="title"
+        (input)="setTitle($any($event.target).value)" />
+
+    <div class="table-editor-scroll">
+        <table class="table-editor-grid">
+            <thead>
+                <tr>
+                    @for (column of columns; track $index) {
+                        <th>
+                            <div class="cell-with-action">
+                                <input
+                                    pInputText
+                                    type="text"
+                                    placeholder="Columna"
+                                    [attr.aria-label]="'Nombre de la columna ' + ($index + 1)"
+                                    [maxLength]="MAX_CELL_LENGTH"
+                                    [value]="column"
+                                    (input)="setColumn($index, $any($event.target).value)" />
+                                <ui-button
+                                    icon="pi pi-times"
+                                    severity="danger"
+                                    variant="text"
+                                    size="sm"
+                                    title="Quitar columna"
+                                    [disabled]="columns.length <= 1"
+                                    (clicked)="removeColumn($index)"
+                                ></ui-button>
+                            </div>
+                        </th>
+                    }
+                    <th class="actions-col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (row of rows; let rowIndex = $index; track rowIndex) {
+                    <tr>
+                        @for (cell of row; let columnIndex = $index; track columnIndex) {
+                            <td>
+                                <input
+                                    pInputText
+                                    type="text"
+                                    [attr.aria-label]="'Fila ' + (rowIndex + 1) + ', columna ' + (columnIndex + 1)"
+                                    [maxLength]="MAX_CELL_LENGTH"
+                                    [value]="cell"
+                                    (input)="setCell(rowIndex, columnIndex, $any($event.target).value)" />
+                            </td>
+                        }
+                        <td class="actions-col">
+                            <ui-button
+                                icon="pi pi-trash"
+                                severity="danger"
+                                variant="text"
+                                size="sm"
+                                title="Quitar fila"
+                                [disabled]="rows.length <= 1"
+                                (clicked)="removeRow(rowIndex)"
+                            ></ui-button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-editor-actions">
+        <ui-button
+            label="Agregar fila"
+            icon="pi pi-plus"
+            severity="secondary"
+            variant="outlined"
+            size="sm"
+            [disabled]="rows.length >= MAX_ROWS"
+            (clicked)="addRow()"
+        ></ui-button>
+        <ui-button
+            label="Agregar columna"
+            icon="pi pi-plus"
+            severity="secondary"
+            variant="outlined"
+            size="sm"
+            [disabled]="columns.length >= MAX_COLUMNS"
+            (clicked)="addColumn()"
+        ></ui-button>
+        <span class="spacer"></span>
+        <ui-button
+            label="Eliminar tabla"
+            icon="pi pi-trash"
+            severity="danger"
+            variant="outlined"
+            size="sm"
+            (clicked)="removeTable()"
+        ></ui-button>
+        <ui-button
+            label="Listo"
+            icon="pi pi-check"
+            size="sm"
+            (clicked)="close()"
+        ></ui-button>
+    </div>
+</div>

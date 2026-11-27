@@ -9,11 +9,15 @@ import { ArticlesRoutingModule } from './articles-routing.module';
 import { DialogModule } from 'primeng/dialog';
 import { EditorModule } from 'primeng/editor';
 import { InputTextModule } from 'primeng/inputtext';
+import { ArticleTableEditorComponent } from './components/article-table-editor/article-table-editor.component';
+import { ArticleTableViewComponent } from './components/article-table-view/article-table-view.component';
 
 @NgModule({
   declarations: [
     ArticleFormComponent,
-    ArticleContainerComponent
+    ArticleContainerComponent,
+    ArticleTableEditorComponent,
+    ArticleTableViewComponent
   ],
   imports: [
     CommonModule,

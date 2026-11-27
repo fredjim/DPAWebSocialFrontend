@@ -1,0 +1,28 @@
+@if (table) {
+    <div class="article-table">
+        @if (table.title) {
+            <h4 class="article-table-title">{{ table.title }}</h4>
+        }
+        <div class="article-table-scroll">
+            <p-table
+                [value]="table.rows"
+                [tableStyle]="{ 'min-width': '28rem' }"
+                styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+                <ng-template pTemplate="header">
+                    <tr>
+                        @for (column of table.columns; track $index) {
+                            <th>{{ column }}</th>
+                        }
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                    <tr>
+                        @for (cell of row; track $index) {
+                            <td>{{ cell }}</td>
+                        }
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+}

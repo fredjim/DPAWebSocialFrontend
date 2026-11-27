@@ -10,6 +10,9 @@ import { MediaArticle } from '../../models/media-article';
 import { Link } from '../../models/link';
 import { ImageOptimizationService } from '../../../shared/services/image-optimization.service';
 import { CreateUpdateArticle } from '../../models/create-update-article';
+import { ArticleTextService } from '../../services/article-text.service';
+import { TableData } from '../../models/article-table';
+import { ARTICLE_TEXT_MAX_LENGTH } from '../../constants/article-text.constants';
 import { MAX_LENGTH_NAME_FILE, MediaCategory, MediaValidationErrorType, validateMediaFiles } from '../../../shared/utils/media-file-validation';
 
 @Component({
@@ -21,6 +24,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
   private initTimeout?: ReturnType<typeof setTimeout>;
   private readonly postService = inject(PostService);
   private readonly imageOptimizationService = inject(ImageOptimizationService);
+  private readonly articleTextService = inject(ArticleTextService);
   @Input() typeForm: 'create' | 'edit' = 'create';
   @Input() currentArticle!: Article | undefined;
   @Input() currentSectionUuid!: string;
@@ -38,7 +42,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
   public readonly MAX_LENGTH_TITLE_ARTICLE = 1000;
   public readonly MAX_LENGTH_NAME_BUTTON = 150;
   public readonly MAX_LENGTH_URL_BUTTON = 500;
-  public readonly MAX_LENGTH_TEXT_ARTICLE: number = 5000;
+  public readonly MAX_LENGTH_TEXT_ARTICLE: number = ARTICLE_TEXT_MAX_LENGTH;
 
   public imgsPreview: {name: string, type: string, url: string}[] = [];
   public imagesOfArticle: MediaArticle[] = []; // imagenes del articulo actual para renderizar
@@ -77,6 +81,13 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
   public currentLength: number = 0;
   public isExceeded: boolean = false;
 
+  // Tabla opcional del articulo (se guarda dentro de `text`, ver ArticleTextService)
+  public articleTable: TableData | null = null;
+  public showTableEditor = false;
+  // Texto final a enviar (html + tabla). No se pone en el control ligado a p-editor
+  // para que Quill no lo recargue ni lo pise.
+  private serializedText = '';
+
   private quillInstance: any;
   private readonly destroy$ = new Subject<void>();
 
@@ -102,9 +113,12 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if(changes['currentArticle'] && this.currentArticle && this.formArticle && this.typeForm === 'edit'){
+      const parsedText = this.articleTextService.parse(this.currentArticle.text);
+      this.articleTable = parsedText.table;
+      this.showTableEditor = false;
       this.formArticle.patchValue({
         title: this.currentArticle.title,
-        text: this.currentArticle.text
+        text: parsedText.html
       });
       this.imagesOfArticle = this.currentArticle.medias.filter(media => media.type.includes('image'));
       this.docsOfArticle = this.currentArticle.medias.filter(media => this.typeDocs.includes(media.type));
@@ -144,7 +158,16 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
 
     // SOLO AQUÍ obtenemos el HTML definitivo para enviar
     const semanticHtml = this.quillInstance.getSemanticHTML();
-    const cleanHtml = this.normalizeSpaces(semanticHtml);
+    let cleanHtml = this.normalizeSpaces(semanticHtml);
+    // Con tabla y sin texto, no guardar el parrafo vacio de Quill
+    if (this.hasTable() && cleanHtml.trim() === '<p></p>') cleanHtml = '';
+
+    const errors = this.articleTextService.validate(cleanHtml.trim(), this.articleTable);
+    if (errors.length > 0) {
+      this.toastRef.showError(errors.join(' '), 'Error de validación');
+      return;
+    }
+    this.serializedText = this.articleTextService.serialize(cleanHtml.trim(), this.articleTable);
     this.formArticle.patchValue({ text: cleanHtml });
 
     if(this.typeForm === 'edit'){
@@ -223,7 +246,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
           section_id: this.currentSectionUuid,
           date: '',
           title: this.formArticle.value.title?.trim() ?? '',
-          text: this.formArticle.value.text?.trim() ?? '',
+          text: this.serializedText,
           medias: [...images, ...docs],
           links: this.buttonsToAdd
         };
@@ -258,7 +281,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
       section_id: this.currentSectionUuid,
       date: '',
       title: this.formArticle.value.title?.trim() ?? '',
-      text: this.formArticle.value.text?.trim() ?? '',
+      text: this.serializedText,
       medias: [],
       links: this.buttonsToAdd
     }
@@ -350,7 +373,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
         const articleUpdated: CreateUpdateArticle = {
           ...this.currentArticle!,
           title: this.formArticle.value.title?.trim() ?? '',
-          text: this.formArticle.value.text?.trim() ?? '',
+          text: this.serializedText,
           medias: combined.map((m, i) => ({ ...m, number: i + 1 })),
           links: [...this.buttonsOfArticle, ...this.buttonsToAdd]
         };
@@ -379,7 +402,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
     const articleEdited: Article = {
       ...this.currentArticle,
       title: this.formArticle.value.title?.trim() ?? '',
-      text: this.formArticle.value.text?.trim() ?? '',
+      text: this.serializedText,
       medias: combined.map((m, i) => ({ ...m, number: i + 1 })),
       links: [...this.buttonsOfArticle, ...this.buttonsToAdd]
     }
@@ -668,15 +691,40 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
     this.buttonsOfArticle = this.currentArticle!.links
   }
 
+  // ---- Tabla opcional del articulo ----
+
+  public hasTable(): boolean {
+    return this.articleTextService.serialize('', this.articleTable) !== '';
+  }
+
+  public openTableEditor(): void {
+    this.showTableEditor = true;
+  }
+
+  public closeTableEditor(): void {
+    this.showTableEditor = false;
+  }
+
+  public onTableChange(table: TableData | null): void {
+    this.articleTable = table;
+    this.updateCharCount();
+    this.cdr.detectChanges();
+  }
+
+  public removeTable(): void {
+    this.onTableChange(null);
+    this.showTableEditor = false;
+  }
+
   private updateCharCount(): void {
     if (!this.quillInstance) return;
     
-    // Obtener HTML real que se enviará al backend
-    let htmlContent = this.quillInstance.root.innerHTML;
-    // Reiniciar las etiquetas por defecto que usa
-    if (htmlContent === '<p><br></p>') htmlContent = '';
+    // Se mide exactamente lo que se enviará: html semántico normalizado + tabla serializada
+    let htmlContent = this.normalizeSpaces(this.quillInstance.getSemanticHTML()).trim();
+    // Reiniciar las etiquetas por defecto que usa Quill
+    if (htmlContent === '<p></p>' || htmlContent === '<p><br></p>') htmlContent = '';
 
-    this.currentLength = htmlContent.length;
+    this.currentLength = this.articleTextService.length(htmlContent, this.articleTable);
     this.isExceeded = this.currentLength > this.MAX_LENGTH_TEXT_ARTICLE;
 
     this.disableButtonSaveArticle = this.isExceeded;
@@ -694,6 +742,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
                                 (this.formArticle.get('text')?.value === '' ||
                                  this.formArticle.get('text')?.value === '<p><br></p>' ||
                                  this.formArticle.get('text')?.value === '<p></p>')&&
+                                !this.hasTable() &&
                                 this.imageFilesToCreate.length === 0 && 
                                 this.docsToCreate.length === 0 && 
                                 this.buttonsToAdd.length === 0;

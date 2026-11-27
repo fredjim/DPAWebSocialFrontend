@@ -38,7 +38,8 @@
 						<div class="section-content">
 							<h3 class="title-article">{{ article.title }}</h3>
 							<span class="date-article">{{ article.date | date:'dd-MM-yyyy' }}</span>
-							<div class="text" *ngIf="article" [innerHTML]="safeText(article.text)"></div>
+							<div class="text" *ngIf="article" [innerHTML]="articleHtml(article.text)"></div>
+							<app-article-table-view [table]="articleTable(article.text)"></app-article-table-view>
 
 							<!-- Documents article -->
 							<div class="documents" *ngIf="article.medias.length > 0 && existTypeMedia(article, typeDocs)">
@@ -81,7 +82,8 @@
 				<div class="section-content">
 					<h3 class="title-article">{{ article.title }}</h3>
 					<span class="date-article">{{ article.date | date:'dd-MM-yyyy' }}</span>
-					<div class="text" [innerHTML]="safeText(article.text)"></div>
+					<div class="text" [innerHTML]="articleHtml(article.text)"></div>
+							<app-article-table-view [table]="articleTable(article.text)"></app-article-table-view>
 
 					<!-- Documents article -->
 					<div class="documents" *ngIf="article.medias.length > 0 && existTypeMedia(article, typeDocs)">
@@ -188,4 +190,4 @@
                 </div>
             </ng-template>
     </p-carousel>
-</p-dialog>
+</p-dialog>
