@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ViewAllPostsComponent } from './components/view-all-posts/view-all-posts.component';
 import { DepartmentDetailsComponent } from './components/department-details/department-details.component';
 import { PostComponent } from './components/post/post.component';
+import { PostSkeletonComponent } from './components/post-skeleton/post-skeleton.component';
 
 import { CreatePostComponent } from './components/create-post/create-post.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -37,6 +38,7 @@ import { TooltipModule } from 'primeng/tooltip';
     ViewAllPostsComponent,
     DepartmentDetailsComponent,
     PostComponent,
+    PostSkeletonComponent,
     CreatePostComponent,
     TextEditorComponent,
     ImagesUploaderComponent,

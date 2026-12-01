@@ -11,13 +11,15 @@ import { EditorModule } from 'primeng/editor';
 import { InputTextModule } from 'primeng/inputtext';
 import { ArticleTableEditorComponent } from './components/article-table-editor/article-table-editor.component';
 import { ArticleTableViewComponent } from './components/article-table-view/article-table-view.component';
+import { ArticleSkeletonComponent } from './components/article-skeleton/article-skeleton.component';
 
 @NgModule({
   declarations: [
     ArticleFormComponent,
     ArticleContainerComponent,
     ArticleTableEditorComponent,
-    ArticleTableViewComponent
+    ArticleTableViewComponent,
+    ArticleSkeletonComponent
   ],
   imports: [
     CommonModule,

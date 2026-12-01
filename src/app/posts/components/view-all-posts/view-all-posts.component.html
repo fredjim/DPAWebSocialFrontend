@@ -27,8 +27,13 @@
         (requestUpdatePost)="updatePost($event)" 
         (reactionChanged)="updateReactions(post.uuid)">
       </app-post>
+      <!-- Scroll infinito: skeleton mientras llega la siguiente pagina -->
+      @if(loadingPosts){
+        <app-post-skeleton [count]="1"></app-post-skeleton>
+      }
     }@else if(loadingPosts) {
-      <span class="d-flex justify-content-center text-no-posts text-blue">Cargando publicaciones...</span>
+      <!-- Primera carga -->
+      <app-post-skeleton [count]="2"></app-post-skeleton>
     }@else {
       <span class="text-danger d-flex justify-content-center text-no-posts">No hay publicaciones.</span>
     }
@@ -44,4 +49,4 @@
   </div>
 </div>
 
-<app-custom-toast #toastRef key="deletePostToast" position="top-right"></app-custom-toast>
+<app-custom-toast #toastRef key="deletePostToast" position="top-right"></app-custom-toast>

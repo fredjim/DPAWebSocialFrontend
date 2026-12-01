@@ -8,6 +8,10 @@
 			</div>
 		</div>
 	</div>
+	@if (isLoadingArticles) {
+		<app-article-skeleton [count]="3"></app-article-skeleton>
+	} @else {
+
 	<!-- Si el menuItem tiene el mismo nombre que la seccion -> se oculta -->
 	@if(currentNavItem && currentSection && currentNavItem.label !== currentSection.name){
 		<div class="header-section">
@@ -117,7 +121,7 @@
 				</div>
 			}
 		}
-		@if(currentUser && currentUser.role === 'ADMIN'){
+		@if(currentUser && currentUser.role === 'ADMIN' && currentSection){
 			@if(showButtonNewArticle){
 				<ui-button
 					label="Agregar artículo"
@@ -135,6 +139,7 @@
 			} 
 		}
 	</div>
+	}
 
 </div>
 <app-custom-toast #sectionToastRef key="sectionToast" position="top-right"></app-custom-toast>

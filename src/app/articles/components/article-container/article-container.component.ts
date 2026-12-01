@@ -9,7 +9,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Article } from '../../models/article';
 import { UserDetail } from '../../../shared/models/user-detail';
 import { SectionStateService } from '../../../layout/services/sections-state.service';
-import { Subscription, switchMap } from 'rxjs';
+import { catchError, filter, map, Observable, of, Subscription, switchMap, tap } from 'rxjs';
 import { Link } from '../../models/link';
 import { MediaArticle } from '../../models/media-article';
 import { NavItem } from '../../../shared/models/nav-item';
@@ -52,6 +52,8 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   public typeImages = ['image', 'image/webp', 'image/jpg', 'image/jpeg', 'image/png'];
   public typeDocs = ['document', 'application/pdf'];
   public currentNavItemPath!: string | null;
+  // true mientras se cargan la seccion y sus articulos (muestra el skeleton)
+  public isLoadingArticles = true;
 
   @ViewChild('sectionToastRef') private readonly sectionToastRef!: CustomToastComponent;
 
@@ -101,12 +103,20 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     );
 
     this.subscriptions.add(
-      this.route.paramMap.subscribe(params => {
-        const sectionPath = params.get('pathSection');
-        if (sectionPath) {
-          this.loadSection(sectionPath);
+      this.route.paramMap.pipe(
+        map(params => params.get('pathSection')),
+        filter((sectionPath): sectionPath is string => !!sectionPath),
+        tap(() => {
+          // Muestra el skeleton y descarta los articulos de la seccion anterior
+          this.isLoadingArticles = true;
+          this.articles = [];
           this.setupSectionUpdates();
-        }
+        }),
+        // switchMap cancela la peticion anterior si se cambia rapido de seccion
+        switchMap(sectionPath => this.loadSection(sectionPath))
+      ).subscribe(articles => {
+        this.articles = articles;
+        this.isLoadingArticles = false;
       })
     );
   }
@@ -116,16 +126,19 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     this.subscriptions.unsubscribe();
   }
 
-  private loadSection(path: string) {
-    this.sectionService.getSectionByPath(path).pipe(
+  private loadSection(path: string): Observable<Article[]> {
+    return this.sectionService.getSectionByPath(path).pipe(
       switchMap(section => {
         this.currentSection = section;
         this.checkForSectionUpdates(); // Verificación inicial
         return this.articleService.getArticlesBySectionUuid(section.uuid);
+      }),
+      // Si falla, el skeleton debe apagarse igualmente
+      catchError(() => {
+        this.sectionToastRef?.showError('No se pudieron cargar los artículos', 'Error');
+        return of([] as Article[]);
       })
-    ).subscribe(articles => {
-      this.articles = articles;
-    });
+    );
   }
 
   private setupSectionUpdates() {
