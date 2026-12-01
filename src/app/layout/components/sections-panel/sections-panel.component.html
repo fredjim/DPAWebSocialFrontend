@@ -46,6 +46,7 @@
 		@if(showButtonNewSection){
 			<ui-button
 				label="Agregar sección"
+				[fullWidth]="true"
 				icon="pi pi-plus"
 				class="btn-new-section"
 				(clicked)="hideButtonNewSection()"
@@ -62,4 +63,4 @@
 		}
 	}
 </nav>
-<app-custom-toast #customToast></app-custom-toast>
+<app-custom-toast #customToast></app-custom-toast>
