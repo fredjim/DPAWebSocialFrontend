@@ -45,7 +45,6 @@ header {
 			height: 50px;
 			width: 50px;
 			object-fit: cover;
-			border: 2px solid var(--umss-navy);
 
 			&:hover {
 				cursor: pointer;
@@ -178,7 +177,7 @@ header {
 
 @media screen and (min-width: 1400px) {
 	::ng-deep .p-menu.p-menu-overlay {
-		transform: translateX(-35%) !important;
+		transform: translateX(40%) !important;
 	}
 }
 

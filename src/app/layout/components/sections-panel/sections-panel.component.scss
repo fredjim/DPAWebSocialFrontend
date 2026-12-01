@@ -37,6 +37,10 @@ nav {
 			color: var(--red-color);
 		}
 
+		li:has(> a:hover) {
+			color: var(--red-color);
+		}
+
 		div.edit-section-pencil {
 			display: flex;
 			justify-content: space-between;
@@ -74,4 +78,4 @@ nav {
 		padding-left: 1.5rem;
 	}
 
-}
+}
