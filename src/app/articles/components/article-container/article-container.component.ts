@@ -127,7 +127,14 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   }
 
   private loadSection(path: string): Observable<Article[]> {
-    return this.sectionService.getSectionByPath(path).pipe(
+    // SectionResolver ya pidio la seccion antes de activar la ruta: se reutiliza para no repetir el GET.
+    // Solo si coincide con la ruta actual; si no (o fue null), se pide como antes.
+    const resolvedSection = this.route.snapshot.data['section'] as Section | null | undefined;
+    const section$ = resolvedSection?.path === path
+      ? of(resolvedSection)
+      : this.sectionService.getSectionByPath(path);
+
+    return section$.pipe(
       switchMap(section => {
         this.currentSection = section;
         this.checkForSectionUpdates(); // Verificación inicial
