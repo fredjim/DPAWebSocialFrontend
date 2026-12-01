@@ -1,4 +1,15 @@
 <nav>
+	@if (showSkeleton) {
+		<!-- Skeleton mientras llega el listado de secciones -->
+		<div class="sections-skeleton" role="status" aria-busy="true" aria-live="polite">
+			<span class="visually-hidden">Cargando secciones...</span>
+			@for (width of skeletonWidths; track $index) {
+				<div class="sections-skeleton-item" aria-hidden="true">
+					<p-skeleton [width]="width" height="1rem"></p-skeleton>
+				</div>
+			}
+		</div>
+	}
 	<ul [ngClass]="{'add-bullets': isMobile, 'remove-bullets': !isMobile}">
 		@if(currentUser && currentUser.role === 'ADMIN'){
 			@for(section of sections; track section.uuid; let i = $index){
@@ -42,7 +53,7 @@
 			}
 		}
 	</ul>
-	@if(currentUser && currentUser.role === 'ADMIN'){
+	@if(currentUser && currentUser.role === 'ADMIN' && !showSkeleton){
 		@if(showButtonNewSection){
 			<ui-button
 				label="Agregar sección"

@@ -81,3 +81,16 @@ nav {
 	}
 
 }
+
+// Skeleton del listado de secciones (misma separacion que los items reales)
+.sections-skeleton {
+	display: flex;
+	flex-direction: column;
+	margin-right: 10px;
+
+	.sections-skeleton-item {
+		margin-bottom: 1rem;
+		padding: 6px 10px;
+		line-height: 1.5rem;
+	}
+}
