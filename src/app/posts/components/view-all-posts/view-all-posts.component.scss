@@ -1,6 +1,6 @@
 .container {
 	display: grid;
-	grid-template-columns: 1fr 2fr;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	grid-template-rows: 1fr;
 	margin: 0 auto;
 	padding: 32px 16px 40px;
@@ -8,6 +8,7 @@
 	
 	.detail-photos {
 		position: sticky;
+		min-width: 0;
 		align-self: start;
 		height: fit-content;
 	}
@@ -81,11 +82,11 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		padding: 10px 0 0;
+		padding: 16px 0 32px;
 
 		.main-container {
-			padding: unset;
-			padding: 0 15px;
+			min-width: 0;
+			padding: 0 16px;
 			border: none;
 		}
 

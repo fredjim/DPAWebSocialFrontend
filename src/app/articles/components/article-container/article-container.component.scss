@@ -113,6 +113,20 @@
 				align-self: start;
 				word-wrap: break-word;
 				width: 100%;
+				min-width: 0;
+				overflow-wrap: anywhere;
+
+				::ng-deep img,
+				::ng-deep iframe,
+				::ng-deep video {
+					max-width: 100%;
+					height: auto;
+				}
+
+				::ng-deep pre {
+					max-width: 100%;
+					overflow-x: auto;
+				}
 
 				::ng-deep .article-video-preview {
 					width: 100%;
@@ -396,6 +410,16 @@
 			flex-direction: column;
 			gap: 18px;
 
+			.edit-section-content,
+			> .section-content,
+			> app-article-form {
+				padding: 18px 16px;
+			}
+
+			.section-content {
+				min-width: 0;
+			}
+
 			.section-content {
 
 				&:has(.media-container img:only-child) {
@@ -439,10 +463,19 @@
 		}
 	}
 
+	.page-container .header-section {
+		margin-bottom: 16px;
+		padding: 12px 16px;
+
+		.data-user .info-user h2 {
+			font-size: 17px;
+		}
+	}
+
 	.header-navitem {
 		display: flex !important;
 		justify-content: space-between;
-		padding-bottom: 15px;
+		padding: 0 2px 10px;
 
 		.data-user {
 			width: 95%;
@@ -479,7 +512,7 @@
 	.page-container {
 		.page-section {
 			.section-content {
-				width: 95%;
+				width: 100%;
 			}
 		}
 	}

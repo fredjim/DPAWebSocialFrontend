@@ -1,3 +1,9 @@
+:host {
+	display: block;
+	min-width: 0;
+	max-width: 100%;
+}
+
 .table-editor {
 	display: flex;
 	flex-direction: column;

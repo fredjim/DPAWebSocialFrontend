@@ -148,8 +148,10 @@ header {
 		padding-left: 15px;
 		padding-right: 15px;
 		width: 100%;
-		min-height: 70px;
-		height: auto;
+		height: 72px;
+		min-height: 72px;
+		padding-top: 0;
+		padding-bottom: 0;
 
 		.logo-brands img,
 		.main-logo {

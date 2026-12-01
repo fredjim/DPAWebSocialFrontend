@@ -1,5 +1,13 @@
+:host {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+}
+
 .article-table {
 	width: 100%;
+	max-width: 100%;
 	margin-top: 1.25rem;
 
 	.article-table-title {
@@ -11,11 +19,27 @@
 		border-left: 4px solid var(--red-color, #e30613);
 	}
 
-	// Scroll horizontal en pantallas pequeñas
+	// Scroll horizontal dentro de la tarjeta en pantallas pequeñas
 	.article-table-scroll {
 		width: 100%;
+		max-width: 100%;
 		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
 		border: 1px solid var(--border-soft, #d9e1ec);
 		border-radius: var(--radius, 6px);
+
+		::ng-deep .p-datatable-wrapper {
+			overflow: visible;
+		}
+
+		::ng-deep .p-datatable-table {
+			width: 100%;
+		}
+
+		::ng-deep th,
+		::ng-deep td {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
 	}
 }
