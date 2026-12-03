@@ -122,7 +122,7 @@ export class PostComponent implements OnInit {
       this.openPostDetail.emit({ post, initialMediaIndex });
       return;
     }
-    const modalRef = this.modalService.open(CommentsComponent, { size: 'lg', centered: true });
+    const modalRef = this.modalService.open(CommentsComponent, { size: 'xl', centered: true });
     modalRef.componentInstance.institution = this.institution;
     modalRef.componentInstance.post = post;
     modalRef.componentInstance.initialMediaIndex = initialMediaIndex;

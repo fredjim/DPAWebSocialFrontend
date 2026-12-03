@@ -294,7 +294,7 @@ export class ViewAllPostsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (institution) => {
-          const modalRef = this.modalService.open(CommentsComponent, { size: 'lg', centered: true });
+          const modalRef = this.modalService.open(CommentsComponent, { size: 'xl', centered: true });
           modalRef.componentInstance.institution = institution;
           modalRef.componentInstance.post = post;
           modalRef.componentInstance.initialMediaIndex = initialMediaIndex;
