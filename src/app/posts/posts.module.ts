@@ -18,7 +18,6 @@ import { EditTextComponent } from './components/modal-edit-post/edit-text/edit-t
 import { ImageVideoEditorComponent } from './components/modal-edit-post/image-video-editor/image-video-editor.component';
 import { ModalListReactionsComponent } from './components/modal-list-reactions/modal-list-reactions.component';
 import { DocumentEditorComponent } from './components/modal-edit-post/document-editor/document-editor.component';
-import { ViewPostDetailComponent } from './components/view-post-detail/view-post-detail.component';
 import { MediaGalleryComponent } from './components/media-gallery/media-gallery.component';
 import { HomePhotosSectionComponent} from './components/home-photos-section/home-photos-section.component';
 import { InteractionsModule } from '../interactions/interactions.module';
@@ -50,7 +49,6 @@ import { TooltipModule } from 'primeng/tooltip';
     ImageVideoEditorComponent,
     ModalListReactionsComponent,
     DocumentEditorComponent,
-    ViewPostDetailComponent,
     MediaGalleryComponent,
     HomePhotosSectionComponent,
   ],
