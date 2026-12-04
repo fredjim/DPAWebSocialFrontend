@@ -8,6 +8,7 @@ export interface Article {
     title:      string;
     text:       string;
     date:       string;
+    orderIndex: number;
     medias:     MediaArticle[];
     links:      Link[];
 }
