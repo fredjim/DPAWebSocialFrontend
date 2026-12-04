@@ -35,6 +35,11 @@ export class ArticleService {
     return this.http.put<Article>(`${this.ROOT_URL}/${this.articlesUrl}/${uuidArticle}`, updatedArticle);
   }
 
+  // PUT articles/{uuid}/order: mueve el articulo a otra posicion dentro de su seccion (el backend desplaza el resto)
+  reorderArticle(uuidArticle: string, orderIndex: number): Observable<Article> {
+    return this.http.put<Article>(`${this.ROOT_URL}/${this.articlesUrl}/${uuidArticle}/order`, { orderIndex });
+  }
+
   // POST article
   createArticle(newArticle: Omit<CreateUpdateArticle, 'uuid' | 'user_id' | 'links'> & {links: Array<Omit<Link, 'uuid'>> }): Observable<Article> {
     return this.http.post<Article>(`${this.ROOT_URL}/${this.articlesUrl}`, newArticle);

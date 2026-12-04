@@ -9,7 +9,8 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Article } from '../../models/article';
 import { UserDetail } from '../../../shared/models/user-detail';
 import { SectionStateService } from '../../../layout/services/sections-state.service';
-import { catchError, filter, map, Observable, of, Subscription, switchMap, tap } from 'rxjs';
+import { catchError, filter, finalize, map, Observable, of, Subscription, switchMap, tap } from 'rxjs';
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Link } from '../../models/link';
 import { MediaArticle } from '../../models/media-article';
 import { NavItem } from '../../../shared/models/nav-item';
@@ -54,6 +55,8 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   public currentNavItemPath!: string | null;
   // true mientras se cargan la seccion y sus articulos (muestra el skeleton)
   public isLoadingArticles = true;
+  // true mientras se espera la respuesta del backend al reordenar
+  public reordering = false;
 
   @ViewChild('sectionToastRef') private readonly sectionToastRef!: CustomToastComponent;
 
@@ -261,8 +264,52 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     this.sectionToastRef.showSuccess('Artículo editado exitosamente', 'Exitoso');
   }
 
+  // Solo un ADMIN puede reordenar, y no mientras se edita un articulo o hay un cambio de orden en curso
+  public get canReorder(): boolean {
+    return this.currentUser?.role === 'ADMIN'
+      && !this.idArticleToEdit
+      && !this.reordering
+      && this.articles.length > 1;
+  }
+
+  // Drag & drop (CDK): el backend desplaza el resto de articulos de la seccion
+  public onDropArticle(event: CdkDragDrop<Article[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    this.moveArticle(event.previousIndex, event.currentIndex);
+  }
+
+  // Alternativa accesible al arrastre (teclado / movil): subir o bajar una posicion
+  public moveArticleBy(index: number, delta: number): void {
+    const target = index + delta;
+    if (!this.canReorder || target < 0 || target >= this.articles.length) return;
+    this.moveArticle(index, target);
+  }
+
+  private moveArticle(fromIndex: number, toIndex: number): void {
+    const backup = this.articles;
+    const moved = backup[fromIndex];
+    const reordered = [...backup];
+    moveItemInArray(reordered, fromIndex, toIndex);
+
+    // Actualizacion optimista; si el backend falla se restaura el orden anterior
+    this.articles = this.renumber(reordered);
+    this.reordering = true;
+    this.articleService.reorderArticle(moved.uuid, toIndex + 1)
+      .pipe(finalize(() => this.reordering = false))
+      .subscribe({
+        error: () => {
+          this.articles = backup;
+          this.sectionToastRef.showError('No se pudo cambiar el orden del artículo', 'Error');
+        }
+      });
+  }
+
+  private renumber(list: Article[]): Article[] {
+    return list.map((art, i) => ({ ...art, orderIndex: i + 1 }));
+  }
+
   public onDeleteArticle(deletedArticle: Article): void {
-    this.articles = this.articles.filter(art => art.uuid !== deletedArticle.uuid);
+    this.articles = this.renumber(this.articles.filter(art => art.uuid !== deletedArticle.uuid));
     this.sectionToastRef.showSuccess('Artículo eliminado exitosamente', 'Exitoso');
   }
 

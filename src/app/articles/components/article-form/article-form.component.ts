@@ -277,7 +277,7 @@ export class ArticleFormComponent implements OnInit, OnChanges, OnDestroy {
 
   private createArticleWithoutImagesDocs(): void {
     this.isLoading = true;
-    const newArticle: Omit<Article, 'uuid' | 'user_id' | 'links'> & {links: Array<Omit<Link, 'uuid'>> } = {
+    const newArticle: Omit<Article, 'uuid' | 'user_id' | 'links' | 'orderIndex'> & {links: Array<Omit<Link, 'uuid'>> } = {
       section_id: this.currentSectionUuid,
       date: '',
       title: this.formArticle.value.title?.trim() ?? '',
