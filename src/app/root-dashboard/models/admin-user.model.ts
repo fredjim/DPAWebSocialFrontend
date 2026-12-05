@@ -9,6 +9,16 @@ export interface AdminUser {
   photo_profile_path?: string;
   photo_cover_path?: string;
   enabled?: boolean;
+  emailVerified?: boolean;
+}
+
+export interface UpdateUserDTO {
+  name?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+  emailVerified?: boolean;
 }
 
 export interface CreateAdminUserDTO {

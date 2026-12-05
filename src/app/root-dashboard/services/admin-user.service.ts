@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AdminUser, CreateAdminUserDTO, PaginatedResponse } from '../models/admin-user.model';
+import { AdminUser, CreateAdminUserDTO, PaginatedResponse, UpdateUserDTO } from '../models/admin-user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminUserService {
@@ -47,7 +47,7 @@ export class AdminUserService {
     return this.http.post<AdminUser>(this.BASE_URL, payload);
   }
 
-  update(uuid: string, dto: Partial<AdminUser>): Observable<AdminUser> {
+  update(uuid: string, dto: UpdateUserDTO): Observable<AdminUser> {
     return this.http.put<AdminUser>(`${this.BASE_URL}/${uuid}`, dto);
   }
 
