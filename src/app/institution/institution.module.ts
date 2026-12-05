@@ -8,6 +8,7 @@ import { RouterModule } from '@angular/router';
 import { InstitutionRoutingModule } from './institution-routing.module';
 import { SharedModule } from '../shared/shared.module';
 import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { ConfirmationService } from 'primeng/api';
 
 
@@ -23,7 +24,8 @@ import { ConfirmationService } from 'primeng/api';
     RouterModule,
     InstitutionRoutingModule,
     SharedModule,
-    InputTextareaModule
+    InputTextareaModule,
+    InputSwitchModule
   ],
   providers: [ConfirmationService],
   exports: [ProfileInstitutionComponent]
