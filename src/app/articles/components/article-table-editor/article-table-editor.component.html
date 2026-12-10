@@ -48,13 +48,46 @@
                     <tr>
                         @for (cell of row; let columnIndex = $index; track columnIndex) {
                             <td>
-                                <input
-                                    pInputText
-                                    type="text"
-                                    [attr.aria-label]="'Fila ' + (rowIndex + 1) + ', columna ' + (columnIndex + 1)"
-                                    [maxLength]="MAX_CELL_LENGTH"
-                                    [value]="cell"
-                                    (input)="setCell(rowIndex, columnIndex, $any($event.target).value)" />
+                                <div class="cell-with-action">
+                                    <input
+                                        pInputText
+                                        type="text"
+                                        [attr.aria-label]="'Fila ' + (rowIndex + 1) + ', columna ' + (columnIndex + 1)"
+                                        [maxLength]="MAX_CELL_LENGTH"
+                                        [value]="cell.text"
+                                        (input)="setCell(rowIndex, columnIndex, $any($event.target).value)" />
+                                    <ui-button
+                                        icon="pi pi-link"
+                                        [severity]="cell.url ? 'primary' : 'secondary'"
+                                        variant="text"
+                                        size="sm"
+                                        title="Agregar o editar enlace"
+                                        (clicked)="toggleLink(rowIndex, columnIndex)"
+                                    ></ui-button>
+                                </div>
+                                @if (cell.linkOpen) {
+                                    <div class="cell-with-action">
+                                        <input
+                                            pInputText
+                                            type="url"
+                                            placeholder="https://..."
+                                            [attr.aria-label]="'Enlace de la fila ' + (rowIndex + 1) + ', columna ' + (columnIndex + 1)"
+                                            [maxLength]="MAX_URL_LENGTH"
+                                            [value]="cell.url"
+                                            (input)="setCellUrl(rowIndex, columnIndex, $any($event.target).value)" />
+                                        <ui-button
+                                            icon="pi pi-times"
+                                            severity="danger"
+                                            variant="text"
+                                            size="sm"
+                                            title="Quitar enlace"
+                                            (clicked)="removeLink(rowIndex, columnIndex)"
+                                        ></ui-button>
+                                    </div>
+                                    @if (cell.url && !isSafeUrl(cell.url)) {
+                                        <small class="p-error">Debe empezar con http:// o https://</small>
+                                    }
+                                }
                             </td>
                         }
                         <td class="actions-col">

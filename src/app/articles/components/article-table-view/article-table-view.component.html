@@ -18,7 +18,13 @@
                 <ng-template pTemplate="body" let-row>
                     <tr>
                         @for (cell of row; track $index) {
-                            <td>{{ cell }}</td>
+                            <td>
+                                @if (asLink(cell); as link) {
+                                    <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.text || 'Ver enlace' }}</a>
+                                } @else {
+                                    {{ cell }}
+                                }
+                            </td>
                         }
                     </tr>
                 </ng-template>

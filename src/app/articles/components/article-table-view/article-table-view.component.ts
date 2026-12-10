@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { TableData } from '../../models/article-table';
+import { isLinkCell, TableCell, TableCellLink, TableData } from '../../models/article-table';
 
 /**
  * Muestra la tabla de un artículo. Las celdas se pintan solo con interpolación ({{ }}),
@@ -12,4 +12,8 @@ import { TableData } from '../../models/article-table';
 })
 export class ArticleTableViewComponent {
   @Input() table: TableData | null = null;
+
+  asLink(cell: TableCell): TableCellLink | null {
+    return isLinkCell(cell) ? cell : null;
+  }
 }

@@ -12,5 +12,8 @@ export const TABLE_FORMAT_VERSION = 1;
 export const TABLE_MAX_COLUMNS = 10;
 export const TABLE_MAX_ROWS = 30;
 /** Máximo de caracteres por celda y por nombre de columna. */
-export const TABLE_MAX_CELL_LENGTH = 40;
+export const TABLE_MAX_CELL_LENGTH = 150;
 export const TABLE_MAX_TITLE_LENGTH = 100;
+
+/** Máximo de caracteres para un enlace en celda */
+export const TABLE_MAX_URL_LENGTH = 300;

@@ -5,9 +5,17 @@ import {
   TABLE_MAX_CELL_LENGTH,
   TABLE_MAX_COLUMNS,
   TABLE_MAX_ROWS,
-  TABLE_MAX_TITLE_LENGTH
+  TABLE_MAX_TITLE_LENGTH,
+  TABLE_MAX_URL_LENGTH
 } from '../constants/article-text.constants';
-import { ParsedArticleText, TableData } from '../models/article-table';
+import { 
+  ParsedArticleText, 
+  TableData,
+  TableCell, 
+  isLinkCell, 
+  cellText, 
+  isSafeUrl
+} from '../models/article-table';
 
 // El formato de almacenamiento es un detalle privado de este servicio:
 // ningún otro archivo debe conocer el separador ni el JSON.
@@ -76,6 +84,7 @@ export class ArticleTextService {
 
     if (table) {
       const normalized = this.normalizeTable(table)!;
+      const cells = normalized.rows.flat();
 
       if (normalized.columns.length < 1) {
         errors.push('La tabla debe tener al menos 1 columna.');
@@ -93,11 +102,19 @@ export class ArticleTextService {
         errors.push('Los nombres de columna no pueden estar vacíos.');
       }
       if (normalized.columns.some(column => column.length > TABLE_MAX_CELL_LENGTH)
-        || normalized.rows.some(row => row.some(cell => cell.length > TABLE_MAX_CELL_LENGTH))) {
+        || cells.some(cell => cellText(cell).length > TABLE_MAX_CELL_LENGTH)) {
         errors.push(`Cada celda y cada nombre de columna admite máximo ${TABLE_MAX_CELL_LENGTH} caracteres.`);
       }
       if ((normalized.title ?? '').length > TABLE_MAX_TITLE_LENGTH) {
         errors.push(`El título de la tabla admite máximo ${TABLE_MAX_TITLE_LENGTH} caracteres.`);
+      }
+
+      const links = cells.filter(isLinkCell);
+      if (links.some(link => !isSafeUrl(link.url))) {
+        errors.push('Los enlaces deben ser URLs válidas que empiecen con http:// o https://.');
+      }
+      if (links.some(link => link.url.length > TABLE_MAX_URL_LENGTH)) {
+        errors.push(`Cada enlace admite máximo ${TABLE_MAX_URL_LENGTH} caracteres.`);
       }
     }
 
@@ -124,11 +141,20 @@ export class ArticleTextService {
     }
     const columns = (table.columns ?? []).map(column => String(column ?? '').trim());
     const rows = (table.rows ?? [])
-      .map(row => columns.map((_, index) => String(row?.[index] ?? '').trim()))
-      .filter(row => row.some(cell => cell.length > 0));
+      .map(row => columns.map((_, index) => this.normalizeCell(row?.[index])))
+      .filter(row => row.some(cell => isLinkCell(cell) || cell.length > 0));
     const title = (table.title ?? '').trim();
 
     return title ? { title, columns, rows } : { columns, rows };
+  }
+
+  private normalizeCell(cell: unknown): TableCell {
+    if (isLinkCell(cell)) {
+      const url = cell.url.trim();
+      const text = cell.text.trim();
+      return url ? { text, url } : text;   // sin URL, deja de ser enlace
+    }
+    return String(cell ?? '').trim();
   }
 
   /** Valida la forma de un objeto parseado; devuelve la tabla tipada o null. */
@@ -147,13 +173,20 @@ export class ArticleTextService {
     if (!columns.every(column => typeof column === 'string')) {
       return null;
     }
-    const validRows = rows.every(row =>
-      Array.isArray(row)
-      && row.length === columns.length
-      && row.every(cell => typeof cell === 'string')
-    );
-    if (!validRows) {
+    const toCell = (cell: unknown): TableCell | null => {
+      if (typeof cell === 'string') return cell;
+      if (isLinkCell(cell)) {
+        return isSafeUrl(cell.url) ? { text: cell.text, url: cell.url } : cell.text;
+      }
       return null;
+    };
+
+    const validRows: TableCell[][] = [];
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length !== columns.length) return null;
+      const cells = row.map(cell => toCell(cell));
+      if (cells.some(cell => cell === null)) return null;
+      validRows.push(cells as TableCell[]);
     }
     if (title !== undefined && typeof title !== 'string') {
       return null;
@@ -162,7 +195,7 @@ export class ArticleTextService {
     return {
       ...(title ? { title: title as string } : {}),
       columns: columns as string[],
-      rows: rows as string[][]
+      rows: validRows
     };
   }
 }

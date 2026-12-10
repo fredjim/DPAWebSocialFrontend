@@ -39,7 +39,7 @@
 		::ng-deep th,
 		::ng-deep td {
 			white-space: normal;
-			overflow-wrap: anywhere;
+			overflow-wrap: break-word;
 		}
 	}
 }
