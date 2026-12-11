@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ViewAllPostsComponent } from './components/view-all-posts/view-all-posts.component';
 import { DepartmentDetailsComponent } from './components/department-details/department-details.component';
 import { PostComponent } from './components/post/post.component';
+import { PostSkeletonComponent } from './components/post-skeleton/post-skeleton.component';
 
 import { CreatePostComponent } from './components/create-post/create-post.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -17,7 +18,6 @@ import { EditTextComponent } from './components/modal-edit-post/edit-text/edit-t
 import { ImageVideoEditorComponent } from './components/modal-edit-post/image-video-editor/image-video-editor.component';
 import { ModalListReactionsComponent } from './components/modal-list-reactions/modal-list-reactions.component';
 import { DocumentEditorComponent } from './components/modal-edit-post/document-editor/document-editor.component';
-import { ViewPostDetailComponent } from './components/view-post-detail/view-post-detail.component';
 import { MediaGalleryComponent } from './components/media-gallery/media-gallery.component';
 import { HomePhotosSectionComponent} from './components/home-photos-section/home-photos-section.component';
 import { InteractionsModule } from '../interactions/interactions.module';
@@ -31,12 +31,14 @@ import { CarouselModule } from 'primeng/carousel';
 import { MessagesModule } from 'primeng/messages';
 import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
+import { SearchModule } from '../search/search.module';
 
 @NgModule({
   declarations: [
     ViewAllPostsComponent,
     DepartmentDetailsComponent,
     PostComponent,
+    PostSkeletonComponent,
     CreatePostComponent,
     TextEditorComponent,
     ImagesUploaderComponent,
@@ -48,7 +50,6 @@ import { TooltipModule } from 'primeng/tooltip';
     ImageVideoEditorComponent,
     ModalListReactionsComponent,
     DocumentEditorComponent,
-    ViewPostDetailComponent,
     MediaGalleryComponent,
     HomePhotosSectionComponent,
   ],
@@ -66,7 +67,8 @@ import { TooltipModule } from 'primeng/tooltip';
     CarouselModule,
     MessagesModule,
     PaginatorModule,
-    TooltipModule
+    TooltipModule,
+    SearchModule
   ],
   exports: [
     ViewAllPostsComponent,

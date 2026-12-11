@@ -2,26 +2,43 @@ nav {
 
 	ul {
 		padding: 0;
-		list-style: disclosure-closed;
 		margin-right: 10px;
 		color: var(--blue-color);
 
 		li {
 			line-height: 1.5rem;
 			margin-bottom: 1rem;
+			padding-right: 5px;
 
 			a {
+				display: block;
+				padding: 6px 10px;
+				font-weight: 600;
 				text-decoration: none;
 				color: var(--blue-color);
+				border-left: 3px solid transparent;
+				border-radius: var(--radius);
+				transition: background-color 0.2s ease, border-color 0.2s ease;
 
 				&:hover {
-					text-decoration: underline;
+					background-color: var(--surface-tint);
+					color: var(--red-color);
 				}
 			}
 
 			a.active {
+				background-color: var(--surface-tint);
 				color: var(--red-color);
+				border-left-color: var(--red-color);
 			}
+		}
+
+		li:has(> a.active) {
+			color: var(--red-color);
+		}
+
+		li:has(> a:hover) {
+			color: var(--red-color);
 		}
 
 		div.edit-section-pencil {
@@ -29,6 +46,7 @@ nav {
 			justify-content: space-between;
 			align-items: baseline;
 			color: var(--blue-color);
+			margin-right: 1rem;
 
 			div.edit-info {
 				cursor: pointer;
@@ -41,8 +59,18 @@ nav {
 		}
 	}
 	.btn-new-section {
-		margin-right: 10px;
+		margin-right: 0;
+		margin-top: 8px;
+		max-width: 100%;
 	}
+}
+
+.add-bullets {
+	list-style: disclosure-closed;
+}
+
+.remove-bullets {
+	list-style: none;
 }
 
 @media screen and (max-width: 768px) {
@@ -52,4 +80,17 @@ nav {
 		padding-left: 1.5rem;
 	}
 
+}
+
+// Skeleton del listado de secciones (misma separacion que los items reales)
+.sections-skeleton {
+	display: flex;
+	flex-direction: column;
+	margin-right: 10px;
+
+	.sections-skeleton-item {
+		margin-bottom: 1rem;
+		padding: 6px 10px;
+		line-height: 1.5rem;
+	}
 }

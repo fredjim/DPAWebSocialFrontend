@@ -1,0 +1,33 @@
+<div role="status" aria-busy="true" aria-live="polite">
+    <span class="visually-hidden">Cargando publicaciones...</span>
+
+    @for (item of items; track $index) {
+        <div class="post-skeleton" aria-hidden="true">
+            <!-- Cabecera: avatar + nombre + fecha -->
+            <div class="post-skeleton-header">
+                <p-skeleton shape="circle" size="40px"></p-skeleton>
+                <div class="post-skeleton-user">
+                    <p-skeleton width="55%" height="1.1rem"></p-skeleton>
+                    <p-skeleton width="35%" height="0.8rem"></p-skeleton>
+                </div>
+            </div>
+
+            <!-- Texto -->
+            <div class="post-skeleton-text">
+                <p-skeleton width="100%" height="0.9rem"></p-skeleton>
+                <p-skeleton width="95%" height="0.9rem"></p-skeleton>
+                <p-skeleton width="60%" height="0.9rem"></p-skeleton>
+            </div>
+
+            <!-- Media -->
+            <p-skeleton width="100%" height="220px" borderRadius="10px"></p-skeleton>
+
+            <!-- Botones de reaccion -->
+            <div class="post-skeleton-buttons">
+                <p-skeleton width="90px" height="1.5rem"></p-skeleton>
+                <p-skeleton width="90px" height="1.5rem"></p-skeleton>
+                <p-skeleton width="90px" height="1.5rem"></p-skeleton>
+            </div>
+        </div>
+    }
+</div>

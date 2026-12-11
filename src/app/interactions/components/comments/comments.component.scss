@@ -1,10 +1,10 @@
 // VARIABLES
 $primary-color: #003770;
 $secondary-color: #007bff;
-$background-color: #f0f2f5;
+$background-color: var(--surface-tint);
 $border-color: #ccc;
 $text-color: #333;
-$hover-color: #e4e6eb;
+$hover-color: var(--border-soft);
 $font-size-small: 0.9rem;
 $font-size-medium: 1rem;
 $font-size-large: 1.2rem;
@@ -39,8 +39,6 @@ $font-size-large: 1.2rem;
   height: 90vh;
   min-height: 600px;
   max-height: 1200px;
-  width: 80vw;
-  max-width: 900px;
   background: white;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
@@ -358,7 +356,7 @@ $font-size-large: 1.2rem;
 }
 
 .reply-btn {
-  @include button-style(transparent, #65676b, rgba(24, 119, 242, 0.12));
+  @include button-style(transparent, var(--text-muted), rgba(24, 119, 242, 0.12));
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -395,7 +393,7 @@ $font-size-large: 1.2rem;
   border: none;
   font-size: 18px;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-muted);
 
   &:hover {
     color: $secondary-color;

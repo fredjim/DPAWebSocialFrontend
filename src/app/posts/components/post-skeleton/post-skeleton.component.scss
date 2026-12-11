@@ -1,0 +1,50 @@
+// Misma caja que .post-container (post.component.scss) para evitar saltos de layout
+.post-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-bottom: 24px;
+	padding: 20px 22px 16px;
+	background: var(--surface-card);
+	border-top: 3px solid var(--umss-navy);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-card);
+
+	.post-skeleton-header {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+
+		.post-skeleton-user {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: 8px;
+		}
+	}
+
+	.post-skeleton-text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.post-skeleton-buttons {
+		display: flex;
+		justify-content: space-around;
+		gap: 8px;
+		padding-top: 12px;
+		border-top: 1px solid var(--border-soft);
+	}
+}
+
+@media screen and (max-width: 576px) {
+	.post-skeleton {
+		margin-bottom: 18px;
+		padding: 16px 14px 12px;
+
+		.post-skeleton-buttons ::ng-deep .p-skeleton {
+			width: 70px !important;
+		}
+	}
+}

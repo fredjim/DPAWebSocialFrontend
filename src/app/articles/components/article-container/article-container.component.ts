@@ -9,12 +9,15 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Article } from '../../models/article';
 import { UserDetail } from '../../../shared/models/user-detail';
 import { SectionStateService } from '../../../layout/services/sections-state.service';
-import { Subscription, switchMap } from 'rxjs';
+import { catchError, filter, finalize, map, Observable, of, Subscription, switchMap, tap } from 'rxjs';
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Link } from '../../models/link';
 import { MediaArticle } from '../../models/media-article';
 import { NavItem } from '../../../shared/models/nav-item';
 import { CustomToastComponent } from '../../../shared/components/custom-toast/custom-toast.component';
 import { Media } from '../../../shared/models/media';
+import { ArticleTextService } from '../../services/article-text.service';
+import { ParsedArticleText, TableData } from '../../models/article-table';
 
 @Component({
   selector: 'app-article-container',
@@ -29,6 +32,8 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   private readonly articleService = inject(ArticleService);
   private readonly userStateService = inject(UserStateService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly articleTextService = inject(ArticleTextService);
+  private readonly parsedTextCache = new Map<string, ParsedArticleText>();
   private readonly sectionStateService = inject(SectionStateService);
   private sectionUpdateSubscription?: Subscription;
   private readonly subscriptions = new Subscription();
@@ -48,6 +53,10 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   public typeImages = ['image', 'image/webp', 'image/jpg', 'image/jpeg', 'image/png'];
   public typeDocs = ['document', 'application/pdf'];
   public currentNavItemPath!: string | null;
+  // true mientras se cargan la seccion y sus articulos (muestra el skeleton)
+  public isLoadingArticles = true;
+  // true mientras se espera la respuesta del backend al reordenar
+  public reordering = false;
 
   @ViewChild('sectionToastRef') private readonly sectionToastRef!: CustomToastComponent;
 
@@ -97,12 +106,20 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     );
 
     this.subscriptions.add(
-      this.route.paramMap.subscribe(params => {
-        const sectionPath = params.get('pathSection');
-        if (sectionPath) {
-          this.loadSection(sectionPath);
+      this.route.paramMap.pipe(
+        map(params => params.get('pathSection')),
+        filter((sectionPath): sectionPath is string => !!sectionPath),
+        tap(() => {
+          // Muestra el skeleton y descarta los articulos de la seccion anterior
+          this.isLoadingArticles = true;
+          this.articles = [];
           this.setupSectionUpdates();
-        }
+        }),
+        // switchMap cancela la peticion anterior si se cambia rapido de seccion
+        switchMap(sectionPath => this.loadSection(sectionPath))
+      ).subscribe(articles => {
+        this.articles = articles;
+        this.isLoadingArticles = false;
       })
     );
   }
@@ -112,16 +129,26 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     this.subscriptions.unsubscribe();
   }
 
-  private loadSection(path: string) {
-    this.sectionService.getSectionByPath(path).pipe(
+  private loadSection(path: string): Observable<Article[]> {
+    // SectionResolver ya pidio la seccion antes de activar la ruta: se reutiliza para no repetir el GET.
+    // Solo si coincide con la ruta actual; si no (o fue null), se pide como antes.
+    const resolvedSection = this.route.snapshot.data['section'] as Section | null | undefined;
+    const section$ = resolvedSection?.path === path
+      ? of(resolvedSection)
+      : this.sectionService.getSectionByPath(path);
+
+    return section$.pipe(
       switchMap(section => {
         this.currentSection = section;
         this.checkForSectionUpdates(); // Verificación inicial
         return this.articleService.getArticlesBySectionUuid(section.uuid);
+      }),
+      // Si falla, el skeleton debe apagarse igualmente
+      catchError(() => {
+        this.sectionToastRef?.showError('No se pudieron cargar los artículos', 'Error');
+        return of([] as Article[]);
       })
-    ).subscribe(articles => {
-      this.articles = articles;
-    });
+    );
   }
 
   private setupSectionUpdates() {
@@ -144,6 +171,26 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
   closeEdit(){
     this.idArticleToEdit = '';
     this.isEditReady = false;
+  }
+
+  // Separa el html del articulo de su tabla (con memo para no re-parsear en cada deteccion de cambios)
+  private parsedText(text: string): ParsedArticleText {
+    let parsed = this.parsedTextCache.get(text);
+    if (!parsed) {
+      if (this.parsedTextCache.size > 200) this.parsedTextCache.clear();
+      parsed = this.articleTextService.parse(text);
+      this.parsedTextCache.set(text, parsed);
+    }
+    return parsed;
+  }
+
+  // Html del articulo sin el bloque de la tabla (siempre usar este y no article.text)
+  public articleHtml(text: string): SafeHtml {
+    return this.safeText(this.parsedText(text).html);
+  }
+
+  public articleTable(text: string): TableData | null {
+    return this.parsedText(text).table;
   }
 
   public safeText(textToSanitizer: string): SafeHtml {
@@ -217,8 +264,52 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     this.sectionToastRef.showSuccess('Artículo editado exitosamente', 'Exitoso');
   }
 
+  // Solo un ADMIN puede reordenar, y no mientras se edita un articulo o hay un cambio de orden en curso
+  public get canReorder(): boolean {
+    return this.currentUser?.role === 'ADMIN'
+      && !this.idArticleToEdit
+      && !this.reordering
+      && this.articles.length > 1;
+  }
+
+  // Drag & drop (CDK): el backend desplaza el resto de articulos de la seccion
+  public onDropArticle(event: CdkDragDrop<Article[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    this.moveArticle(event.previousIndex, event.currentIndex);
+  }
+
+  // Alternativa accesible al arrastre (teclado / movil): subir o bajar una posicion
+  public moveArticleBy(index: number, delta: number): void {
+    const target = index + delta;
+    if (!this.canReorder || target < 0 || target >= this.articles.length) return;
+    this.moveArticle(index, target);
+  }
+
+  private moveArticle(fromIndex: number, toIndex: number): void {
+    const backup = this.articles;
+    const moved = backup[fromIndex];
+    const reordered = [...backup];
+    moveItemInArray(reordered, fromIndex, toIndex);
+
+    // Actualizacion optimista; si el backend falla se restaura el orden anterior
+    this.articles = this.renumber(reordered);
+    this.reordering = true;
+    this.articleService.reorderArticle(moved.uuid, toIndex + 1)
+      .pipe(finalize(() => this.reordering = false))
+      .subscribe({
+        error: () => {
+          this.articles = backup;
+          this.sectionToastRef.showError('No se pudo cambiar el orden del artículo', 'Error');
+        }
+      });
+  }
+
+  private renumber(list: Article[]): Article[] {
+    return list.map((art, i) => ({ ...art, orderIndex: i + 1 }));
+  }
+
   public onDeleteArticle(deletedArticle: Article): void {
-    this.articles = this.articles.filter(art => art.uuid !== deletedArticle.uuid);
+    this.articles = this.renumber(this.articles.filter(art => art.uuid !== deletedArticle.uuid));
     this.sectionToastRef.showSuccess('Artículo eliminado exitosamente', 'Exitoso');
   }
 
