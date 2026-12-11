@@ -3,8 +3,8 @@
  * Un único lugar para todos los valores configurables.
  */
 
-/** Longitud máxima de `text` (coincide con article.text varchar(5000) en BD y entidad). */
-export const ARTICLE_TEXT_MAX_LENGTH = 5000;
+/** Longitud máxima de `text` (coincide con article.text varchar(15000) en BD y entidad). */
+export const ARTICLE_TEXT_MAX_LENGTH = 15000;
 
 /** Versión del formato JSON de la tabla guardada dentro de `text`. */
 export const TABLE_FORMAT_VERSION = 1;
