@@ -3,6 +3,10 @@
     <app-department-details></app-department-details>
   </div>
   <div *ngIf="posts" class="main-container">
+    <!-- Buscador: con una búsqueda activa reemplaza al feed (sin tocar su lógica de carga) -->
+    <app-search-panel (activeChange)="searchActive = $event"></app-search-panel>
+
+    @if (!searchActive) {
     @if (currentUser) {
       <app-create-post *ngIf="currentUser.role === 'ADMIN'" (onCreatePost)="createdNewPost($event)"></app-create-post>
     }
@@ -36,6 +40,7 @@
       <app-post-skeleton [count]="2"></app-post-skeleton>
     }@else {
       <span class="text-danger d-flex justify-content-center text-no-posts">No hay publicaciones.</span>
+    }
     }
 
     <button 

@@ -1,0 +1,71 @@
+<div class="search-results">
+
+  @if (posts.items.length > 0) {
+    <section class="search-results__section" aria-labelledby="search-posts-title">
+      <h3 id="search-posts-title" class="search-results__title">
+        Publicaciones <span class="search-results__count">({{ posts.total }})</span>
+      </h3>
+      <ul class="search-results__list">
+        @for (hit of posts.items; track hit.uuid) {
+          <li>
+            <a class="search-hit" [routerLink]="['/posts', hit.uuid]" queryParamsHandling="preserve">
+              <span class="search-hit__excerpt">{{ hit.excerpt }}</span>
+              <time class="search-hit__date" [attr.datetime]="hit.date">{{ hit.date | date:'dd/MM/yyyy' }}</time>
+            </a>
+          </li>
+        }
+      </ul>
+      @if (posts.moreError) {
+        <p class="search-results__error" role="alert">No se pudieron cargar más publicaciones.</p>
+      }
+      @if (posts.hasMore) {
+        <ui-button
+          label="Ver más publicaciones"
+          variant="outlined"
+          [loading]="posts.loadingMore"
+          (clicked)="loadMore.emit('posts')"
+        ></ui-button>
+      }
+    </section>
+  }
+
+  @if (articles.items.length > 0) {
+    <section class="search-results__section" aria-labelledby="search-articles-title">
+      <h3 id="search-articles-title" class="search-results__title">
+        Artículos <span class="search-results__count">({{ articles.total }})</span>
+      </h3>
+      <ul class="search-results__list">
+        @for (hit of articles.items; track hit.uuid) {
+          <li>
+            @if (hit.navItemPath) {
+              <a class="search-hit" [routerLink]="['/', hit.navItemPath, hit.sectionPath]">
+                <span class="search-hit__title">{{ hit.title }}</span>
+                <span class="search-hit__excerpt">{{ hit.excerpt }}</span>
+                <time class="search-hit__date" [attr.datetime]="hit.date">{{ hit.date | date:'dd/MM/yyyy' }}</time>
+              </a>
+            } @else {
+              <!-- Sección sin menú: no hay ruta navegable -->
+              <div class="search-hit search-hit--static">
+                <span class="search-hit__title">{{ hit.title }}</span>
+                <span class="search-hit__excerpt">{{ hit.excerpt }}</span>
+                <time class="search-hit__date" [attr.datetime]="hit.date">{{ hit.date | date:'dd/MM/yyyy' }}</time>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+      @if (articles.moreError) {
+        <p class="search-results__error" role="alert">No se pudieron cargar más artículos.</p>
+      }
+      @if (articles.hasMore) {
+        <ui-button
+          label="Ver más artículos"
+          variant="outlined"
+          [loading]="articles.loadingMore"
+          (clicked)="loadMore.emit('articles')"
+        ></ui-button>
+      }
+    </section>
+  }
+
+</div>

@@ -31,6 +31,7 @@ import { CarouselModule } from 'primeng/carousel';
 import { MessagesModule } from 'primeng/messages';
 import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
+import { SearchModule } from '../search/search.module';
 
 @NgModule({
   declarations: [
@@ -66,7 +67,8 @@ import { TooltipModule } from 'primeng/tooltip';
     CarouselModule,
     MessagesModule,
     PaginatorModule,
-    TooltipModule
+    TooltipModule,
+    SearchModule
   ],
   exports: [
     ViewAllPostsComponent,
