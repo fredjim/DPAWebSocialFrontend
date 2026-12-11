@@ -129,6 +129,7 @@
       background: $base;
       border: 1.5px solid $base;
       color: #fff;
+      height: 100%;
 
       &:hover:not(:disabled) {
         background:  $hover;
