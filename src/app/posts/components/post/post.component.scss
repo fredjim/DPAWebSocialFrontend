@@ -1,3 +1,5 @@
+@use 'video-preview' as video;
+
 .interactions-quantity {
 	display: flex;
 	justify-content: flex-end;
@@ -125,6 +127,13 @@
 		::ng-deep a {
 			white-space: pre-wrap;
 			word-break: break-all;
+		}
+
+		// Preview de enlaces de YouTube (mismo diseño que en los artículos)
+		::ng-deep .article-video-preview {
+			@include video.article-video-preview;
+			white-space: normal;
+			text-align: left;
 		}
 
 		.see-more {

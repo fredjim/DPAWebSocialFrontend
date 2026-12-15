@@ -1,3 +1,5 @@
+@use 'video-preview' as video;
+
 // VARIABLES
 $primary-color: #003770;
 $secondary-color: #007bff;
@@ -142,6 +144,13 @@ $font-size-large: 1.2rem;
   ::ng-deep a {
     white-space: pre-wrap;
     word-break: break-all;
+  }
+
+  // Preview de enlaces de YouTube (mismo diseño que en artículos y posts)
+  ::ng-deep .article-video-preview {
+    @include video.article-video-preview;
+    white-space: normal;
+    text-align: left;
   }
 }
 

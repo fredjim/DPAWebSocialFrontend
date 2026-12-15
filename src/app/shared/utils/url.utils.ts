@@ -1,3 +1,5 @@
+import { buildYouTubePreviewHtml, getYouTubeVideoId } from './youtube.utils';
+
 // Rango Unicode que cubre la mayoría de emojis modernos, symbols y pictographs
 const EMOJI_RANGE = '\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2190}-\\u{21FF}\\u{2B00}-\\u{2BFF}';
 
@@ -67,7 +69,8 @@ function findMatches(text: string): Match[] {
 export function buildLinkedHtml(
   text: string,
   urlClass = 'detected-url',
-  emailClass = 'detected-email'
+  emailClass = 'detected-email',
+  embedYouTube = false
 ): string {
   if (!text) return '';
 
@@ -94,6 +97,14 @@ export function buildLinkedHtml(
       }
 
       const href = cleanUrl.startsWith('www.') ? `https://${cleanUrl}` : cleanUrl;
+
+      // Enlace de YouTube: se reemplaza por el preview del video (solo si el llamador lo pide)
+      const videoId = embedYouTube ? getYouTubeVideoId(href) : null;
+      if (videoId) {
+        result += buildYouTubePreviewHtml(videoId) + escapeHtml(trailing);
+        lastIndex = match.end;
+        continue;
+      }
 
       result += `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="${urlClass}">${escapeHtml(cleanUrl)}</a>${escapeHtml(trailing)}`;
     }
