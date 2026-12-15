@@ -9,9 +9,10 @@ import { buildLinkedHtml } from '../utils/url.utils';
 export class LinkifyPipe implements PipeTransform {
   constructor(private readonly sanitizer: DomSanitizer) {}
 
-  transform(value: string | null | undefined): SafeHtml {
+  /** `embedYouTube`: los enlaces de YouTube se muestran como preview del video en lugar de un enlace. */
+  transform(value: string | null | undefined, embedYouTube = false): SafeHtml {
     if (!value) return '';
-    const html = buildLinkedHtml(value);
+    const html = buildLinkedHtml(value, 'detected-url', 'detected-email', embedYouTube);
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 }

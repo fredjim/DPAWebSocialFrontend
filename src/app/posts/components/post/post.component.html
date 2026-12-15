@@ -33,7 +33,7 @@
 	<p
 		*ngIf="post.content.text != '' && (allowedTextLength() || isExpanded(post.uuid)); else reduceText"
 		class="text-post"
-		[innerHTML]="post.content.text | linkify">
+		[innerHTML]="post.content.text | linkify: true">
 	</p>
 	<ng-template #reduceText>
     <p *ngIf="post.content.text != ''" class="text-post">

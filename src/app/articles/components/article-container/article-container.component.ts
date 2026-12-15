@@ -6,6 +6,7 @@ import { ArticleService } from '../../services/article.service';
 import { Section } from '../../../shared/models/section';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { getYouTubeVideoId } from '../../../shared/utils/youtube.utils';
 import { Article } from '../../models/article';
 import { UserDetail } from '../../../shared/models/user-detail';
 import { SectionStateService } from '../../../layout/services/sections-state.service';
@@ -198,7 +199,7 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     const articleDocument = new DOMParser().parseFromString(normalizedHtml, 'text/html');
 
     articleDocument.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
-      const videoId = this.getYouTubeVideoId(link.href);
+      const videoId = getYouTubeVideoId(link.href);
       if (!videoId) return;
 
       const preview = articleDocument.createElement('div');
@@ -222,32 +223,6 @@ export class ArticleContainerComponent implements OnInit, OnDestroy {
     });
 
     return this.sanitizer.bypassSecurityTrustHtml(articleDocument.body.innerHTML);
-  }
-
-  private getYouTubeVideoId(url: string): string | null {
-    try {
-      const parsedUrl = new URL(url);
-      const hostname = parsedUrl.hostname.toLowerCase().replace(/^www\./, '');
-
-      if (hostname === 'youtu.be') {
-        return parsedUrl.pathname.slice(1).split('/')[0] || null;
-      }
-
-      if (hostname !== 'youtube.com' && hostname !== 'm.youtube.com') return null;
-
-      if (parsedUrl.pathname === '/watch') {
-        return parsedUrl.searchParams.get('v');
-      }
-
-      const pathParts = parsedUrl.pathname.split('/').filter(Boolean);
-      if (pathParts[0] === 'shorts' || pathParts[0] === 'embed') {
-        return pathParts[1] || null;
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
   }
 
   private normalizeLineBreaks(html: string): string {
