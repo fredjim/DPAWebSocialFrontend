@@ -1,0 +1,46 @@
+<section class="search-panel" aria-label="Buscador de publicaciones y artículos">
+  <app-search-box
+    [restore]="restore"
+    [loading]="state === 'loading'"
+    [active]="isActive"
+    (submitted)="onSubmit($event)"
+    (cleared)="onClear()"
+  ></app-search-box>
+
+  <!-- Anuncia a lectores de pantalla el estado de la búsqueda -->
+  <div class="search-panel__status" role="status" aria-live="polite">
+    @switch (state) {
+      @case ('loading') {
+        <span>Buscando “{{ term }}”…</span>
+      }
+      @case ('results') {
+        <span class="visually-hidden">{{ posts.total + articles.total }} resultados para {{ term }}</span>
+      }
+    }
+  </div>
+
+  @switch (state) {
+    @case ('loading') {
+      <div class="search-panel__loading" aria-hidden="true">
+        <p-skeleton height="4rem" styleClass="mb-2"></p-skeleton>
+        <p-skeleton height="4rem" styleClass="mb-2"></p-skeleton>
+      </div>
+    }
+    @case ('empty') {
+      <p class="search-panel__message">No se encontraron resultados para “{{ term }}”.</p>
+    }
+    @case ('error') {
+      <div class="search-panel__message search-panel__message--error" role="alert">
+        <p>{{ errorMessage }}</p>
+        <ui-button label="Reintentar" icon="pi pi-refresh" variant="outlined" (clicked)="retry()"></ui-button>
+      </div>
+    }
+    @case ('results') {
+      <app-search-results
+        [posts]="posts"
+        [articles]="articles"
+        (loadMore)="loadMore($event)"
+      ></app-search-results>
+    }
+  }
+</section>

@@ -68,6 +68,38 @@
             <span>{{ currentLength }}</span> / {{ MAX_LENGTH_TEXT_ARTICLE }}
         </div>
 
+        <!-- Tabla opcional (maximo una por articulo) -->
+        <div class="table-section">
+            @if (!showTableEditor) {
+                <div class="table-actions">
+                    <ui-button
+                        [label]="articleTable ? 'Editar tabla' : 'Agregar tabla'"
+                        icon="pi pi-table"
+                        severity="secondary"
+                        variant="outlined"
+                        size="sm"
+                        (clicked)="openTableEditor()"
+                    ></ui-button>
+                    @if (articleTable) {
+                        <ui-button
+                            label="Eliminar tabla"
+                            icon="pi pi-trash"
+                            severity="danger"
+                            variant="outlined"
+                            size="sm"
+                            (clicked)="removeTable()"
+                        ></ui-button>
+                    }
+                </div>
+            } @else {
+                <app-article-table-editor
+                    [table]="articleTable"
+                    (tableChange)="onTableChange($event)"
+                    (closed)="closeTableEditor()"
+                ></app-article-table-editor>
+            }
+        </div>
+
         <!-- Agregar documentos -->
         <div class="documents-section">
             @if(docsOfArticle.length > 0){

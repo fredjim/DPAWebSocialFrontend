@@ -23,21 +23,21 @@
 .divisor {
 	width: 1px;
 	height: 20px;
-	background-color: #003770;
+	background-color: var(--umss-navy);
 	margin-right: 10px;
 	margin-left: 10px;
 }
 
 .quantity {
 	margin-right: 5px;
-	color: #003770;
+	color: var(--umss-navy);
 }
 
 .icon {
 	/* Estilos para los iconos */
 	width: 20px;
 	height: 20px;
-	color: #003770;
+	color: var(--umss-navy);
 	background-size: cover;
 }
 
@@ -52,12 +52,15 @@
 
 .post-container {
 	position: relative;
-	margin-bottom: 30px;
-	padding-bottom: 10px;
+	margin-bottom: 24px;
+	padding: 20px 22px 12px;
 	font-family: var(--primary-font-family);
-	font-size: 14px;
-	color: var(--blue-color);
-	border-bottom: 1px solid var(--blue-color);
+	font-size: 15px;
+	color: #1e1e1e;
+	background: var(--surface-card);
+	border-top: 3px solid var(--umss-navy);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-card);
 
 	.header-post {
 		display: flex;
@@ -80,6 +83,7 @@
 					padding: 0;
 					font-family: var(--secondary-font-family);
 					font-size: 20px;
+					color: var(--umss-navy);
 				}
 
 				p {
@@ -197,7 +201,7 @@ hr {
 
 .documents-list {
 	a {
-		color: var(--blue-color, #003770);
+		color: var(--blue-color, var(--umss-navy));
 		font-size: 14px;
 		
 		&:hover {
@@ -385,7 +389,7 @@ hr {
 }
 
 .doc-post {
-	background-color: #F0F2F5;
+	background-color: var(--surface-tint);
 	padding: 10px 5px;
 	cursor: pointer;
 
@@ -482,6 +486,17 @@ hr {
 }
 
 @media screen and (max-width: 576px) {
+	// Tarjeta mas compacta y texto alineado a la izquierda en movil
+	.post-container {
+		padding: 16px 14px 8px;
+		margin-bottom: 18px;
+
+		.text-post {
+			text-align: left;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	// Estilos opciones reaccion comentario compartir vista mobile
 	.buttons {
 		justify-content: flex-start;

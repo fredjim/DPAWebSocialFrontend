@@ -1,29 +1,35 @@
 .details-container {
-	margin: 0;
-	margin-right: 25px;
-	margin-bottom: 40px;
-	padding-bottom: 20px;
+	margin: 0 0 24px;
+	padding: 0 0 8px;
 	color: var(--blue-color);
-	border-bottom: 1px solid var(--red-color);
+	background: var(--surface-card);
+	border-radius: var(--radius-lg);
+	border-bottom: 3px solid var(--red-color);
+	box-shadow: var(--shadow-card);
+	overflow: hidden;
 
 	.section-title {
 		display: flex;
 		justify-content: space-between;
-		padding-bottom: 20px;
+		margin-bottom: 18px;
+		padding: 12px 20px;
+		background: linear-gradient(90deg, var(--umss-navy-dark) 0%, var(--umss-navy) 100%);
 
 		h3 {
-			font-family: var(--secondary-font-family);
+			margin: 0;
+			font-family: var(--primary-font-family);
 			font-optical-sizing: auto;
-			font-size: 20px;
-			font-weight: bold;
+			font-size: 18px;
+			font-weight: 800;
+			color: #fff;
 		}
 	}
 
 	.info-item {
 		display: flex;
-		gap: 10px;
+		gap: 12px;
 		margin: 0;
-		padding-bottom: 20px;
+		padding: 0 20px 16px;
 		font-size: 1.15rem;
 
 		.icon-detail {
@@ -38,9 +44,11 @@
 			font-size: 14px;
 			color: var(--blue-color);
 			text-decoration: none;
+			overflow-wrap: anywhere;
 		}
 
 		a:hover {
+			color: var(--red-color);
 			text-decoration: underline;
 		}
 	}

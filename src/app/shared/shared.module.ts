@@ -17,6 +17,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TabViewModule } from 'primeng/tabview';
 import { ToastModule } from 'primeng/toast';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { SkeletonModule } from 'primeng/skeleton';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 
@@ -54,6 +55,7 @@ import { LinkifyPipe } from './pipes/linkify.pipe';
     TabViewModule,
     ToastModule,
     ProgressSpinnerModule,
+    SkeletonModule,
     InputGroupModule,
     InputGroupAddonModule
   ],
@@ -74,6 +76,7 @@ import { LinkifyPipe } from './pipes/linkify.pipe';
     TabViewModule,
     ToastModule,
     ProgressSpinnerModule,
+    SkeletonModule,
     InputGroupModule,
     InputGroupAddonModule,
     // Design-system components

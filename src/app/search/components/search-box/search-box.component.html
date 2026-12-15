@@ -1,0 +1,38 @@
+<form class="search-box" role="search" (submit)="$event.preventDefault(); submit()" novalidate>
+  <label class="visually-hidden" for="search-input">Buscar publicaciones y artículos</label>
+
+  <div class="search-box__row">
+    <p-inputGroup class="search-box__group">
+      <p-inputGroupAddon>
+        <i class="pi pi-search" aria-hidden="true"></i>
+      </p-inputGroupAddon>
+      <input
+        id="search-input"
+        pInputText
+        type="text"
+        autocomplete="off"
+        placeholder="Buscar publicaciones y artículos"
+        aria-label="Buscar publicaciones y artículos"
+        aria-describedby="search-hint"
+        [formControl]="control"
+        [attr.maxlength]="maxLength" />
+      @if (showClear) {
+        <p-inputGroupAddon>
+          <button type="button" class="search-box__clear" (click)="clear()" aria-label="Limpiar búsqueda">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </p-inputGroupAddon>
+      }
+    </p-inputGroup>
+
+    <ui-button
+      label="Buscar"
+      icon="pi pi-search"
+      type="submit"
+      [loading]="loading"
+      [disabled]="!isValid"
+    ></ui-button>
+  </div>
+
+  <small id="search-hint" class="search-box__hint" aria-live="polite">{{ hint }}</small>
+</form>
