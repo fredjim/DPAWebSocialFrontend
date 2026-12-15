@@ -15,6 +15,15 @@
       <div class="d-flex justify-content-center">
         <button
           pButton
+          icon="fa-solid fa-pen-to-square"
+          class="p-button-text p-button-rounded"
+          pTooltip="Editar estudiante"
+          tooltipPosition="top"
+          title=""
+          (click)="openEditDialog(student)"
+        ></button>
+        <button
+          pButton
           [icon]="student.enabled ? 'fa-solid fa-user-slash' : 'fa-solid fa-user-check'"
           [class]="student.enabled ? 'p-button-text p-button-danger p-button-rounded' : 'p-button-text p-button-success p-button-rounded'"
           [pTooltip]="student.enabled ? 'Deshabilitar estudiante' : 'Habilitar estudiante'"
@@ -26,6 +35,114 @@
     </ng-template>
   </app-custom-table>
 </div>
+
+<p-dialog
+  [visible]="showDialog()"
+  (visibleChange)="showDialog.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  header="Editar estudiante"
+  [style]="{ width: '480px' }"
+>
+  <form [formGroup]="form" (ngSubmit)="saveStudent()" id="studentForm">
+    <div class="row g-3 pt-2">
+      <div class="col-md-6">
+        <label class="form-label" for="studentName">Nombre <span class="text-danger">*</span></label>
+        <input pInputText id="studentName" formControlName="name" class="w-100" />
+        <small class="text-danger msg-error" *ngIf="hasError('name', 'required')">Obligatorio</small>
+        <small class="text-danger msg-error" *ngIf="hasError('name', 'minlength')">Mínimo {{ MIN_LENGTH_NAME }} caracteres</small>
+        <small class="text-danger msg-error" *ngIf="hasError('name', 'maxlength')">Máximo {{ MAX_LENGTH_NAME }} caracteres</small>
+        <small class="text-danger msg-error" *ngIf="hasError('name', 'pattern')">Solo letras y espacios</small>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="studentLastName">Apellido <span class="text-danger">*</span></label>
+        <input pInputText id="studentLastName" formControlName="lastName" class="w-100" />
+        <small class="text-danger msg-error" *ngIf="hasError('lastName', 'required')">Obligatorio</small>
+        <small class="text-danger msg-error" *ngIf="hasError('lastName', 'minlength')">Mínimo {{ MIN_LENGTH_NAME }} caracteres</small>
+        <small class="text-danger msg-error" *ngIf="hasError('lastName', 'maxlength')">Máximo {{ MAX_LENGTH_NAME }} caracteres</small>
+        <small class="text-danger msg-error" *ngIf="hasError('lastName', 'pattern')">Solo letras y espacios</small>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="studentEmail">Email <span class="text-danger">*</span></label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fa-solid fa-envelope"></i></span>
+          <input pInputText id="studentEmail" type="email" formControlName="email" class="w-100" />
+        </div>
+        <small class="text-danger msg-error" *ngIf="hasError('email', 'required')">Obligatorio</small>
+        <small class="text-danger msg-error" *ngIf="hasError('email', 'email')">Email inválido</small>
+        <small class="text-danger msg-error" *ngIf="hasError('email', 'maxlength')">Máximo {{ MAX_LENGTH_EMAIL }} caracteres</small>
+      </div>
+
+      <div class="col-12 d-flex align-items-center justify-content-between">
+        <label class="form-label mb-0" for="studentEmailVerified">
+          Email verificado
+          <small class="text-muted d-block">Sin verificar, el estudiante no puede iniciar sesión</small>
+        </label>
+        <p-inputSwitch inputId="studentEmailVerified" formControlName="emailVerified" />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="studentPassword">
+          Contraseña
+          <small class="text-muted ms-1">(dejar vacío para no cambiar)</small>
+        </label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fa-solid fa-key"></i></span>
+          <input pInputText
+                 id="studentPassword"
+                 formControlName="password"
+                 class="w-100"
+                 autocomplete="new-password"
+                 [type]="showPassword ? 'text' : 'password'"
+                 placeholder="••••••••" />
+          <ui-button
+            type="button"
+            severity="secondary"
+            variant="outlined"
+            (clicked)="showPassword = !showPassword">
+              <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+          </ui-button>
+        </div>
+        <small class="text-danger msg-error" *ngIf="hasError('password', 'passwordLength')">Entre {{ MIN_LENGTH_PASSWORD }} y {{ MAX_LENGTH_PASSWORD }} caracteres</small>
+        <small class="text-danger msg-error" *ngIf="hasError('password', 'missingLowercase')">Al menos una letra minúscula</small>
+        <small class="text-danger msg-error" *ngIf="hasError('password', 'missingUppercase')">Al menos una letra mayúscula</small>
+        <small class="text-danger msg-error" *ngIf="hasError('password', 'missingNumber')">Al menos un número</small>
+        <small class="text-danger msg-error" *ngIf="hasError('password', 'missingSpecialChar')">Al menos un caracter especial !&#64;#$%^&amp;*()_+</small>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="studentPhone">Teléfono <small class="text-muted">(opcional)</small></label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fa-solid fa-phone"></i></span>
+          <input pInputText id="studentPhone" formControlName="phone" class="w-100" placeholder="76543210" />
+        </div>
+        <small class="text-danger msg-error" *ngIf="hasError('phone', 'pattern')">8 dígitos requeridos</small>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <ui-button
+      label="Cancelar"
+      type="button"
+      severity="secondary"
+      variant="outlined"
+      [disabled]="isSaving()"
+      (clicked)="showDialog.set(false)"
+    ></ui-button>
+    <ui-button
+      [label]="isSaving() ? 'Guardando...' : 'Actualizar'"
+      type="button"
+      form="studentForm"
+      severity="success"
+      [loading]="isSaving()"
+      [disabled]="isSaving()"
+      (clicked)="saveStudent()"
+    ></ui-button>
+  </ng-template>
+</p-dialog>
 
 <p-confirmDialog />
 <app-custom-toast #toastRef key="studentsTableToast" position="top-right" />
