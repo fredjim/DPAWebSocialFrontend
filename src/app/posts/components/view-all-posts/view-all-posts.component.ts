@@ -34,6 +34,8 @@ export class ViewAllPostsComponent implements OnInit, OnDestroy {
   pageCounter = 0;
   showScrollButton = false;
   hasMorePosts = true;
+  // true mientras el buscador muestra resultados: el feed se oculta y no debe seguir paginando
+  searchActive = false;
   private readonly scrollThreshold = 300;
   private readonly destroy$ = new Subject<void>();
   private readonly loadThreshold = 100; // Pixeles antes del final para cargar
@@ -158,8 +160,8 @@ export class ViewAllPostsComponent implements OnInit, OnDestroy {
 
   private checkForMorePosts(): void {
     // Si ya está cargando, no hay más posts, o estamos en carga inicial - no hacer nada
-    if (this.loadingPosts || !this.hasMorePosts) return;
-    
+    if (this.searchActive || this.loadingPosts || !this.hasMorePosts) return;
+
     // Calcular posición actual
     const scrollPosition = window.innerHeight + window.scrollY;
     // Usar el elemento scrollable correcto
@@ -294,7 +296,7 @@ export class ViewAllPostsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (institution) => {
-          const modalRef = this.modalService.open(CommentsComponent, { size: 'lg', centered: true });
+          const modalRef = this.modalService.open(CommentsComponent, { size: 'xl', centered: true });
           modalRef.componentInstance.institution = institution;
           modalRef.componentInstance.post = post;
           modalRef.componentInstance.initialMediaIndex = initialMediaIndex;

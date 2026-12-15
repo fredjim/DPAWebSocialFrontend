@@ -8,6 +8,10 @@
 			</div>
 		</div>
 	</div>
+	@if (isLoadingArticles) {
+		<app-article-skeleton [count]="3"></app-article-skeleton>
+	} @else {
+
 	<!-- Si el menuItem tiene el mismo nombre que la seccion -> se oculta -->
 	@if(currentNavItem && currentSection && currentNavItem.label !== currentSection.name){
 		<div class="header-section">
@@ -19,7 +23,10 @@
 		</div>
 	}
 
-	<div class="page-section no-border-bottom">
+	<div class="page-section no-border-bottom"
+		cdkDropList
+		[cdkDropListDisabled]="!canReorder"
+		(cdkDropListDropped)="onDropArticle($event)">
 		@for(article of articles; track article.uuid;  let i = $index){
 			@if(currentUser && currentUser.role === 'ADMIN'){
 				<!-- View admin -->
@@ -34,10 +41,12 @@
 						(onComponentReady)="onEditComponentReady()"
 					></app-article-form>
 				}@else {
-					<div class="edit-section-content">
+					<div class="edit-section-content" cdkDrag [cdkDragDisabled]="!canReorder">
 						<div class="section-content">
-							<h3>{{ article.title }}</h3>
-							<div class="text" *ngIf="article" [innerHTML]="safeText(article.text)"></div>
+							<h3 class="title-article">{{ article.title }}</h3>
+							<span class="date-article">{{ article.date | date:'dd-MM-yyyy' }}</span>
+							<div class="text" *ngIf="article" [innerHTML]="articleHtml(article.text)"></div>
+							<app-article-table-view [table]="articleTable(article.text)"></app-article-table-view>
 
 							<!-- Documents article -->
 							<div class="documents" *ngIf="article.medias.length > 0 && existTypeMedia(article, typeDocs)">
@@ -70,6 +79,22 @@
 							</div>
 
 						</div>
+						@if(articles.length > 1){
+							<div class="reorder-controls">
+								<button type="button" class="drag-handle" cdkDragHandle [disabled]="!canReorder"
+									title="Arrastrar para reordenar" aria-label="Arrastrar para reordenar">
+									<i class="bi bi-grip-vertical"></i>
+								</button>
+								<button type="button" (click)="moveArticleBy(i, -1)" [disabled]="!canReorder || i === 0"
+									title="Subir" aria-label="Subir artículo">
+									<i class="bi bi-chevron-up"></i>
+								</button>
+								<button type="button" (click)="moveArticleBy(i, 1)" [disabled]="!canReorder || i === articles.length - 1"
+									title="Bajar" aria-label="Bajar artículo">
+									<i class="bi bi-chevron-down"></i>
+								</button>
+							</div>
+						}
 						<div class="edit-info" (click)="editInfo(article.uuid)" (keypress)="editInfo(article.uuid)">
 							<i class="bi bi-pencil-fill"></i>
 						</div>
@@ -78,8 +103,10 @@
 			}@else {
 				<!-- View general user -->
 				<div class="section-content">
-					<h3>{{ article.title }}</h3>
-					<div class="text" [innerHTML]="safeText(article.text)"></div>
+					<h3 class="title-article">{{ article.title }}</h3>
+					<span class="date-article">{{ article.date | date:'dd-MM-yyyy' }}</span>
+					<div class="text" [innerHTML]="articleHtml(article.text)"></div>
+							<app-article-table-view [table]="articleTable(article.text)"></app-article-table-view>
 
 					<!-- Documents article -->
 					<div class="documents" *ngIf="article.medias.length > 0 && existTypeMedia(article, typeDocs)">
@@ -113,7 +140,7 @@
 				</div>
 			}
 		}
-		@if(currentUser && currentUser.role === 'ADMIN'){
+		@if(currentUser && currentUser.role === 'ADMIN' && currentSection){
 			@if(showButtonNewArticle){
 				<ui-button
 					label="Agregar artículo"
@@ -131,6 +158,7 @@
 			} 
 		}
 	</div>
+	}
 
 </div>
 <app-custom-toast #sectionToastRef key="sectionToast" position="top-right"></app-custom-toast>
@@ -186,4 +214,4 @@
                 </div>
             </ng-template>
     </p-carousel>
-</p-dialog>
+</p-dialog>

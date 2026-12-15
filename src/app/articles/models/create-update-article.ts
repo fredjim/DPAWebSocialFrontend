@@ -9,6 +9,7 @@ export interface CreateUpdateArticle {
     title:      string;
     text:       string;
     date:       string;
+    orderIndex?: number;
     medias:     (MediaArticle | UploadedMediaArticle)[];
     links:      Link[];
 }

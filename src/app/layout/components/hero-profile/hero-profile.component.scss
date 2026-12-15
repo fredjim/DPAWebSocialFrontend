@@ -3,6 +3,8 @@
 	display: block;
 	width: 100%;
 	text-align: center;
+	background: linear-gradient(180deg, var(--umss-gray) 0%, var(--umss-gray-dark) 100%);
+	border-bottom: 3px solid var(--umss-navy);
 
 	.hero-images {
 		position: relative;
@@ -19,6 +21,8 @@
 				-o-object-fit: cover;
 				object-position: top;
 				-o-object-position: top;
+				max-width: 1450px;
+  				border-radius: 0;
 			}
 
 			.hero-photo-placeholder {
@@ -27,8 +31,8 @@
 				justify-content: center;
 				width: 100%;
 				height: 100%;
-				background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-				color: #334155;
+				background: linear-gradient(135deg, var(--umss-gray-dark) 0%, #CFD3D9 100%);
+				color: var(--umss-navy);
 
 				.placeholder-label {
 					font-weight: 600;
@@ -53,7 +57,8 @@
 			justify-content: center;
 			border-radius: 50%;
 			background-color: white;
-			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+			border: 5px solid #fff;
+			box-shadow: 0 6px 16px rgba(23, 37, 77, 0.22);
 
 			img {
 				height: 70%;
@@ -63,12 +68,12 @@
 
 	.profile-information {
 		margin: 0;
-		padding: 20px 0;
-		font-family: var(--secondary-font-family);
+		padding: 20px 10px 26px;
+		font-family: var(--primary-font-family);
 		font-optical-sizing: auto;
 		font-weight: bold;
 		font-size: 32px;
-		color: var(--blue-color);
+		color: var(--umss-navy);
 	}
 }
 

@@ -2,7 +2,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-	max-width: 750px;
 
 	.title-article {
 		position: relative;
@@ -53,6 +52,16 @@
 		}
 	}
 
+	.table-section {
+		margin-top: 12px;
+
+		.table-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+	}
+
 	.text-editor.exceeded {
 		::ng-deep .ql-editor {
 			border-color: #f44336;
@@ -66,28 +75,32 @@
 		align-items: center;
 		margin-top: 1rem;
 		gap: 10px;
+		width: 100%;
 		flex-wrap: wrap;
 
 		.attach-files {
 			display: flex;
 			gap: 20px;
 			justify-content: flex-end;
-			height: 35px;
+			height: auto;
 			align-self: end;
+			font-weight: 500;
 	
 			a {
-				padding: 5px 10px 30px;
+				padding: 5px 10px;
 				text-decoration: none;
 				color: white;
 				transition-property: background-color;
-				transition-duration: 0.5s;
-	
+				transition-duration: 0.3s;
 				border-radius: 7px;
 				background-color: var(--red-color);
-	
+				border: 1.5px solid transparent;
+
 				&:hover {
 					border-radius: 7px;
-					background-color: var(--blue-color);
+					background-color: white;
+					color: var(--red-color);
+					border: 1.5px solid var(--red-color);
 				}
 			}
 	
@@ -305,4 +318,4 @@
 .modal-footer {
     gap: 10px;
     margin: 10px;
-}
+}

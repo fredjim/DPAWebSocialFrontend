@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { SectionService } from '../../../services/section.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Section } from '../../../../shared/models/section';
@@ -210,6 +210,11 @@ export class SectionFormComponent implements OnInit, OnChanges, OnDestroy {
   private finalizeDelete(): void {
     this.isLoading = false;
     this.currentSection = undefined;
+  }
+
+  @HostListener('keydown.escape')
+  onEsc() {
+    this.closeForm();
   }
 
   closeForm(): void {

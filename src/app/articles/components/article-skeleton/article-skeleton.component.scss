@@ -1,0 +1,48 @@
+// Misma caja que .header-section y .section-content (article-container.component.scss)
+.section-title-skeleton {
+	margin-bottom: 22px;
+	padding: 12px 20px;
+	background: linear-gradient(90deg, var(--umss-gray) 0%, var(--surface-card) 100%);
+	border-left: 5px solid var(--umss-navy);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-card);
+}
+
+.articles-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.article-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 24px 28px;
+	background: var(--surface-card);
+	border-top: 3px solid var(--umss-navy);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-card);
+
+	.article-skeleton-text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 4px;
+	}
+}
+
+@media screen and (max-width: 768px) {
+	.section-title-skeleton {
+		margin-bottom: 16px;
+		padding: 12px 16px;
+	}
+
+	.articles-skeleton {
+		gap: 18px;
+	}
+
+	.article-skeleton {
+		padding: 18px 16px;
+	}
+}
