@@ -272,6 +272,12 @@ export class ReplyListComponent implements OnInit, OnDestroy {
     });
   }
   
+  // Un ADMIN puede eliminar cualquier respuesta; el resto de usuarios solo las propias
+  canDeleteReply(reply: Reply): boolean {
+    if (!this.authenticated || !this.currentUser) return false;
+    return this.currentUser.role === 'ADMIN' || (!!reply.userId && reply.userId === this.currentUser.uuid);
+  }
+
   showModalDeleteReply(currentReply: Reply, indexReply: number): void {
     this.replyToDelete = currentReply;
     this.indexReplyToDelete = indexReply;
