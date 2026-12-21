@@ -8,6 +8,7 @@ export interface Reply {
   name: string;
   lastName: string;
   user_photo: string;
+  userId?: string;
   parentReplyUuid?: string;
   reactions: Reactions;
   replies: Reply[];

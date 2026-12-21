@@ -337,6 +337,12 @@ export class CommentListComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  // Un ADMIN puede eliminar cualquier comentario; el resto de usuarios solo los propios
+  canDeleteComment(comment: Comment): boolean {
+    if (!this.authenticated || !this.currentUser) return false;
+    return this.currentUser.role === 'ADMIN' || (!!comment.userId && comment.userId === this.currentUser.uuid);
+  }
+
   showModalDeleteComment(comment: Comment, indexComment: number): void {
     this.commentToDelete = comment;
     this.indexCommentDelete = indexComment;
