@@ -10,4 +10,5 @@ export interface Institution {
   url: string;
   logo_url: string;
   background_url: string;
+  deletedAt?: string; // solo en GET /institutions/deleted
 }
