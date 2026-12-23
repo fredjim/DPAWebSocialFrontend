@@ -16,15 +16,26 @@ export class InstitutionListComponent implements OnInit {
   institutions: Institution[] = [];
   isLoading = signal(false);
   showCreateModal = signal(false);
+  /** 'active' = unidades activas, 'deleted' = papelera (desactivadas) */
+  view = signal<'active' | 'deleted'>('active');
   @ViewChild('toastRef') private readonly toastRef!: CustomToastComponent;
 
-  columns: TableColumn[] = [
+  private readonly activeColumns: TableColumn[] = [
     { field: 'name', header: 'Nombre', sortable: true, type: 'text' },
     { field: 'slug', header: 'Slug', sortable: true, type: 'badge' },
     { field: 'email', header: 'Email', sortable: true, type: 'text' },
     { field: 'category', header: 'Categoría', sortable: true, type: 'text' },
     { field: 'url', header: 'Sitio Web', sortable: false, type: 'text' }
   ];
+
+  private readonly deletedColumns: TableColumn[] = [
+    { field: 'name', header: 'Nombre', sortable: true, type: 'text' },
+    { field: 'slug', header: 'Slug', sortable: true, type: 'badge' },
+    { field: 'email', header: 'Email', sortable: true, type: 'text' },
+    { field: 'deletedAt', header: 'Desactivada el', sortable: true, type: 'date' }
+  ];
+
+  columns: TableColumn[] = this.activeColumns;
 
   globalFilterFields = ['name', 'slug', 'email', 'category'];
 
@@ -38,9 +49,20 @@ export class InstitutionListComponent implements OnInit {
     this.loadInstitutions();
   }
 
+  setView(view: 'active' | 'deleted'): void {
+    if (this.view() === view) return;
+    this.view.set(view);
+    this.columns = view === 'active' ? this.activeColumns : this.deletedColumns;
+    this.institutions = [];
+    this.loadInstitutions();
+  }
+
   loadInstitutions(): void {
     this.isLoading.set(true);
-    this.institutionService.getAll().subscribe({
+    const request$ = this.view() === 'active'
+      ? this.institutionService.getAll()
+      : this.institutionService.getDeleted();
+    request$.subscribe({
       next: data => {
         this.institutions = data;
         this.isLoading.set(false);
@@ -63,10 +85,12 @@ export class InstitutionListComponent implements OnInit {
 
   confirmDelete(institution: Institution): void {
     this.confirmationService.confirm({
-      message: `¿Desea eliminar la institución <strong>${institution.name}</strong>? Esta acción no se puede deshacer.`,
-      header: 'Confirmar eliminación',
+      message: `¿Desea desactivar la unidad <strong>${institution.name}</strong>?<br><br>`
+        + 'La unidad dejará de estar visible y sus usuarios no podrán iniciar sesión. '
+        + 'Podrá restaurarla desde la pestaña <strong>Eliminadas</strong>.',
+      header: 'Desactivar unidad',
       icon: 'fa-solid fa-triangle-exclamation',
-      acceptLabel: 'Eliminar',
+      acceptLabel: 'Desactivar',
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger p-button-sm',
       rejectButtonStyleClass: 'p-button-secondary p-button-sm',
@@ -79,10 +103,42 @@ export class InstitutionListComponent implements OnInit {
   private deleteInstitution(uuid: string): void {
     this.institutionService.delete(uuid).subscribe({
       next: () => {
-        this.toastRef.showSuccess('Institución eliminada', 'Éxito');
+        this.toastRef.showSuccess('Unidad desactivada. Puede restaurarla desde "Eliminadas".', 'Éxito');
         this.institutions = this.institutions.filter(i => i.uuid !== uuid);
       },
-      error: () => this.toastRef.showError('No se pudo eliminar la institución', 'Error')
+      error: () => this.toastRef.showError('No se pudo desactivar la unidad', 'Error')
+    });
+  }
+
+  confirmRestore(institution: Institution): void {
+    this.confirmationService.confirm({
+      message: `¿Desea restaurar la unidad <strong>${institution.name}</strong>?<br><br>`
+        + `Volverá a estar disponible con el slug <strong>${institution.slug}</strong> `
+        + 'y sus usuarios podrán iniciar sesión nuevamente.',
+      header: 'Restaurar unidad',
+      icon: 'fa-solid fa-rotate-left',
+      acceptLabel: 'Restaurar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-success p-button-sm',
+      rejectButtonStyleClass: 'p-button-secondary p-button-sm',
+      acceptIcon: 'fa-solid fa-rotate-left me-2',
+      rejectIcon: 'fa-solid fa-xmark me-2',
+      accept: () => this.restoreInstitution(institution)
+    });
+  }
+
+  private restoreInstitution(institution: Institution): void {
+    this.institutionService.restore(institution.uuid!).subscribe({
+      next: () => {
+        this.toastRef.showSuccess('Unidad restaurada', 'Éxito');
+        this.institutions = this.institutions.filter(i => i.uuid !== institution.uuid);
+      },
+      error: err => {
+        const msg = err?.status === 409
+          ? `El slug "${institution.slug}" ya lo usa otra unidad activa. Cambie el slug de esa unidad e intente de nuevo.`
+          : 'No se pudo restaurar la unidad';
+        this.toastRef.showError(msg, 'Error');
+      }
     });
   }
 }
