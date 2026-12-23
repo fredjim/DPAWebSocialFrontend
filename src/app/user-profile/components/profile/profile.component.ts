@@ -1,8 +1,6 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CustomToastComponent } from '../../../shared/components/custom-toast/custom-toast.component';
 import { UserDetail } from '../../../shared/models/user-detail';
-import { TenantService } from '../../../core/services/tenant.service';
-import { AuthService } from '../../../authentication/services/auth.service';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 import { UserStateService } from '../../../core/services/user-state.service';

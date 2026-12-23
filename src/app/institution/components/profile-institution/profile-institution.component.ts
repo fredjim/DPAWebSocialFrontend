@@ -198,7 +198,10 @@ export class ProfileInstitutionComponent implements OnInit, OnDestroy {
   }
 
   private extractUuidFromUrl(url: string): string {
-    return url ? url.split('/').pop() ?? '' : '';
+    if (!url) return '';
+    const uuid = url.split('/').pop() ?? '';
+    // Las instituciones nuevas se crean con '/placeholder' como url: no es un UUID de archivo real
+    return uuid === 'placeholder' ? '' : uuid;
   }
 
   get institutionLogoUrl(): string {
