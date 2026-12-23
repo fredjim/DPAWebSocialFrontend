@@ -37,7 +37,17 @@ export class InstitutionAdminService {
     return this.http.put<Institution>(this.BASE_URL, fields);
   }
 
+  // Desactivación (borrado lógico): la unidad pasa a la papelera y se puede restaurar
   delete(uuid: string): Observable<Institution> {
     return this.http.delete<Institution>(`${this.BASE_URL}/${uuid}`);
+  }
+
+  // Papelera: unidades desactivadas (incluye deletedAt)
+  getDeleted(): Observable<Institution[]> {
+    return this.http.get<Institution[]>(`${this.BASE_URL}/deleted`);
+  }
+
+  restore(uuid: string): Observable<Institution> {
+    return this.http.put<Institution>(`${this.BASE_URL}/${uuid}/restore`, {});
   }
 }

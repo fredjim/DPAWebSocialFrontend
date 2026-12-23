@@ -1,19 +1,38 @@
 <div class="container-fluid p-0">
   <app-custom-table title="Unidades" [data]="institutions" [columns]="columns" [loading]="isLoading()"
     [globalFilterFields]="globalFilterFields" [hasActions]="true" searchPlaceholder="Buscar unidades...">
-    <!-- Botón de añadir en el toolbar -->
-    <p-button extraActions label="Nueva Unidad" styleClass="p-button-primary p-button-sm"
-      (onClick)="showCreateModal.set(true)">
-      <i class="fa-solid fa-plus me-2"></i>
-    </p-button>
+    <!-- Selector Activas / Eliminadas (papelera) -->
+    <div extraActions class="d-flex gap-1">
+      <p-button label="Activas" styleClass="p-button-sm"
+        [outlined]="view() !== 'active'" (onClick)="setView('active')">
+        <i class="fa-solid fa-building me-2"></i>
+      </p-button>
+      <p-button label="Eliminadas" styleClass="p-button-sm p-button-secondary"
+        [outlined]="view() !== 'deleted'" (onClick)="setView('deleted')">
+        <i class="fa-solid fa-trash-can me-2"></i>
+      </p-button>
+    </div>
+
+    <!-- Botón de añadir en el toolbar (solo en Activas) -->
+    @if (view() === 'active') {
+      <p-button extraActions label="Nueva Unidad" styleClass="p-button-primary p-button-sm"
+        (onClick)="showCreateModal.set(true)">
+        <i class="fa-solid fa-plus me-2"></i>
+      </p-button>
+    }
 
     <!-- Template para acciones de cada fila -->
     <ng-template #actions let-inst>
       <div class="d-flex justify-content-center gap-2">
-        <button pButton icon="fa-solid fa-pen-to-square" class="p-button-text p-button-info p-button-rounded"
-          pTooltip="Editar detalles" title="" tooltipPosition="top" (click)="goToDetail(inst.uuid)"></button>
-        <button pButton icon="fa-solid fa-trash-can" class="p-button-text p-button-danger p-button-rounded"
-          pTooltip="Eliminar" title="" tooltipPosition="top" (click)="confirmDelete(inst)"></button>
+        @if (view() === 'active') {
+          <button pButton icon="fa-solid fa-pen-to-square" class="p-button-text p-button-info p-button-rounded"
+            pTooltip="Editar detalles" title="" tooltipPosition="top" (click)="goToDetail(inst.uuid)"></button>
+          <button pButton icon="fa-solid fa-trash-can" class="p-button-text p-button-danger p-button-rounded"
+            pTooltip="Desactivar" title="" tooltipPosition="top" (click)="confirmDelete(inst)"></button>
+        } @else {
+          <button pButton icon="fa-solid fa-rotate-left" class="p-button-text p-button-success p-button-rounded"
+            pTooltip="Restaurar" title="" tooltipPosition="top" (click)="confirmRestore(inst)"></button>
+        }
       </div>
     </ng-template>
   </app-custom-table>
