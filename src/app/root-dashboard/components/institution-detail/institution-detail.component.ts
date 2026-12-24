@@ -23,7 +23,7 @@ export class InstitutionDetailComponent implements OnInit {
   @ViewChild('toastRef') private readonly toastRef!: CustomToastComponent;
 
   public readonly MIN_LENGTH_SLUG = 2;
-  public readonly MAX_LENGTH_SLUG = 5;
+  public readonly MAX_LENGTH_SLUG = 50;
   public readonly MIN_LENGTH_NAME = 3;
   public readonly MAX_LENGTH_NAME = 150;
   public readonly MIN_LENGTH_DESCRIPTION = 3;
